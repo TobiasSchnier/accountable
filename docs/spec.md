@@ -157,20 +157,35 @@ These pages have two columns. On the left is a details panel with every field, a
 
 The figures are worked out by the backend from the data, using the definitions in section 2. "Last 12 months" means the current month and the 11 before it, by close date.
 
-1. **Four tiles in a row:**
-   - Open pipeline: total value of open deals, and how many there are
-   - Expected revenue: the open deals' expected revenue
-   - Won, last 12 months: revenue, and the number of deals
-   - Win rate, last 12 months: won ÷ (won + lost), by count
-2. **Revenue won** (line chart): revenue won per month over the last 12 months, as a Sea Green line with a light fill under it and a dot on each month. The tooltip shows the month, the revenue and the number of deals.
-3. **Deals won and lost** (bar chart): the number won and lost per month over the last 12 months, with the bars side by side in Sea Green and the Lost grey.
-4. **Pipeline by stage** (the pipeline visual): a horizontal funnel, as concern 2 describes. One bar per stage from New to Won, each with the value and the number of open or won deals at that stage or beyond it, and that value as a share of the bar before. Next to it, a single stacked bar splits the open pipeline into the four open stages by value. Click a stage to open the Pipeline.
-5. **Follow-ups:** the panel from concern 13. Each row shows the date, the description, and the contact or deal as a link, with a checkbox to mark it done.
-6. **Recent activity:** the 10 most recent entries of any kind, stage changes included, with the contact or deal each one belongs to as a link.
+The layout follows the chosen mockup (section 5): a main column on the left and a rail on the right, 372 px wide, holding follow-ups and recent activity.
 
-Rows 2 and 3 sit side by side, as do 5 and 6. Charts include axis labels, `€` on amount axes and month names such as "Dec 26", and hovering shows exact values.
+1. **Four figures in one strip,** one panel split into four, each with a small visual under its figure:
+   - Open pipeline: total value of open deals, how many there are and how many are late, over a bar split by open stage
+   - Expected revenue: the open deals' expected revenue, over a bar showing its share of the open pipeline
+   - Won, last 12 months: revenue, and the number of deals, with a sparkline of revenue by month
+   - Win rate, last 12 months: won ÷ (won + lost), by count, over a bar split into won and lost
+2. **Revenue won** (line chart): revenue won per month over the last 12 months, as a Sea Green line with a light fill under it. Above the chart, this month's revenue so far and last month's. The tooltip shows the month, the revenue and the number of deals.
+3. **Pipeline funnel** (the pipeline visual), across the main column: a funnel that flows left to right, as concern 2 describes, with one section per stage from New to Won in the stage colors. Each section's height follows the value of the open or won deals at that stage or beyond it. Above each section are the stage's name and number of deals, inside it the value, and below it that value as a share of the stage before. Click a stage to open the Pipeline.
+4. **Deals won and lost** (bar chart), beside **Open pipeline by stage**:
+   - The bar chart shows the number won and lost per month over the last 12 months, with the bars side by side in Sea Green and the Lost grey.
+   - The list beside it shows each open stage with its number of deals, a bar for its value, its value and its expected revenue, and the open total below.
+5. **Follow-ups,** at the top of the rail: the panel from concern 13. Each row shows the date as a small day-and-month block, the description, the contact or deal as a link, and a round checkbox to mark it done. Overdue rows have a pale Raspberry background with the date block in Raspberry, and rows due today a pale Marigold background with the date block in Marigold.
+6. **Recent activity,** below it in the rail: the 10 most recent entries of any kind as a timeline, with the contact or deal each one belongs to as a link and the date and time. A stage change shows the two stages as colored badges.
+
+Charts include axis labels, `€` on amount axes and month names such as "Dec 26", and hovering shows exact values.
 
 ## 5. Visual design
+
+### Chosen design
+
+The look is mockup 2, "Open ledger": `docs/mockups/2-open-ledger.html`, with screenshots beside it. The other two mockups were removed. The app follows it as closely as the libraries allow:
+
+- **Sidebar:** white and full height. At the top, the wordmark with a mark of three rising bars in Sea Green, Marigold and Coral, and the tagline under it. Below that, the five sections, with the current one on a pale Sea Green background in dark Sea Green text. At the bottom, a small panel with today's date.
+- **Dashboard:** as in section 4, a main column with a rail on the right.
+- **Pipeline:** the board totals sit at the top right, beside "New deal". Each column is tinted in its stage's color (Lost in grey). Its header shows the stage name, the number of deals in a white pill, the total value and the expected revenue.
+- **Cards:** white, showing the organization, the deal name, the value, a thin bar for the probability, the close date and the probability. A late card is pale Raspberry with a "Late" flag in place of the probability, and an open deal with no close date shows "No close date". The app's cards also show the main contact's name, which the mockup leaves out.
+- **Dragging:** the mockup's pipeline can be tried by hand. Cards drag between and within columns, a grey space shows where the card will land, the totals change at once, and a short message confirms a change of stage. Its moves last until the page is reloaded.
+
 
 ### Fonts
 

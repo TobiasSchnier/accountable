@@ -1,0 +1,156 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 340px;
+  max-width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--muted);
+  box-shadow: var(--shadow-panel);
+}
+
+.search:focus-within {
+  outline: 2px solid var(--cerulean);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 12px;
+  height: 44px;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 var(--soft);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 24px;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.sort:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+
+.right .sort {
+  flex-direction: row-reverse;
+}
+
+.arrowOn {
+  color: var(--ink);
+}
+
+.arrowOff {
+  opacity: 0.4;
+}
+
+.table td {
+  padding: 0 12px;
+  height: 52px;
+  box-shadow: inset 0 -1px 0 var(--soft);
+}
+
+.table tbody tr:last-child td {
+  box-shadow: none;
+}
+
+.table .right {
+  text-align: right;
+}
+
+.table td:global(.mono) {
+  font-size: 13px;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover td {
+  background: #f7fafa;
+}
+
+.actionsHead {
+  width: 96px;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 16px !important;
+}
+
+.empty {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.count {
+  font-size: 12.5px;
+  color: var(--muted);
+  padding-left: 4px;
+}

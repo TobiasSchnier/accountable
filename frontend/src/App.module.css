@@ -1,0 +1,11 @@
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+  background: linear-gradient(to right, var(--panel) var(--sidebar-width), var(--page) var(--sidebar-width));
+}
+
+.main {
+  padding: 32px 36px 44px;
+  min-width: 0;
+}

@@ -1,0 +1,59 @@
+:root {
+  /* Surfaces */
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --soft: #eef3f4;
+  --line: #e3eaec;
+  --tick: #b9c8cd;
+
+  /* Ink */
+  --ink: #073b4c;
+  --muted: #4e6b76;
+
+  /* Brand colors, as fills */
+  --green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+
+  /* Darker variants for small text (4.5:1 or more on white and the page) */
+  --green-text: #037a5c;
+  --marigold-text: #7a5200;
+  --coral-text: #a8432a;
+  --cerulean-text: #0d7194;
+  --raspberry-text: #b8234a;
+
+  /* Pale tints */
+  --green-tint: #ddf8f0;
+  --raspberry-tint: #fdecf0;
+  --marigold-tint: #fff4dc;
+
+  /* Stage fills */
+  --stage-new: #cfe8f0;
+  --stage-qualified: #8cc9de;
+  --stage-proposal: #4aa8c8;
+  --stage-negotiation: #118ab2;
+  --stage-won: #06d6a0;
+  --stage-lost: #c9d3d6;
+
+  /* Shape */
+  --radius-panel: 14px;
+  --radius-card: 10px;
+  --radius-control: 8px;
+  --shadow-panel: 0 1px 3px rgba(7, 59, 76, 0.04);
+  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.07);
+  --shadow-raised: 0 10px 30px rgba(7, 59, 76, 0.18);
+
+  /* Type */
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --text-page-title: 28px;
+  --text-panel-title: 16px;
+  --text-body: 14px;
+  --text-small: 12.5px;
+  --text-tile: 32px;
+
+  --sidebar-width: 248px;
+}

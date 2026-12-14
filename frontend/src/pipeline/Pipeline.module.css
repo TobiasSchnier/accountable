@@ -1,0 +1,246 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 76px);
+  min-height: 560px;
+}
+
+.page > header {
+  margin-bottom: 20px;
+}
+
+.totals {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.totalLabel {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.totalValue {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.boardScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(170px, 1fr));
+  gap: 14px;
+  height: 100%;
+  min-width: 1080px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 14px;
+  transition: filter 0.15s;
+}
+
+.over {
+  filter: saturate(1.25) brightness(0.97);
+}
+
+.colNew { background: rgba(207, 232, 240, 0.6); }
+.colQualified { background: rgba(140, 201, 222, 0.3); }
+.colProposal { background: rgba(74, 168, 200, 0.3); }
+.colNegotiation { background: rgba(17, 138, 178, 0.3); }
+.colWon { background: rgba(6, 214, 160, 0.3); }
+.colLost { background: #e2e8ea; }
+
+.columnHead {
+  padding: 14px 14px 12px;
+}
+
+.columnRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.columnName {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.columnCount {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+  padding: 1px 8px;
+}
+
+.columnValue {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 8px;
+  letter-spacing: -0.02em;
+}
+
+.columnExpected {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  opacity: 0.8;
+}
+
+.cards {
+  flex: 1;
+  min-height: 60px;
+  overflow-y: auto;
+  padding: 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  background: #fff;
+  border-radius: var(--radius-card);
+  padding: 12px;
+  box-shadow: var(--shadow-card);
+  cursor: grab;
+  user-select: none;
+  flex: none;
+  touch-action: manipulation;
+}
+
+.card:hover {
+  box-shadow: 0 2px 8px rgba(7, 59, 76, 0.12);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
+}
+
+.overlay {
+  cursor: grabbing;
+  box-shadow: 0 12px 28px rgba(7, 59, 76, 0.22);
+  /* No rotation: it would widen the card's box and confuse keyboard moves between columns. */
+}
+
+.lateCard {
+  background: var(--raspberry-tint);
+}
+
+.slot {
+  flex: none;
+  height: 132px;
+  border-radius: var(--radius-card);
+  background: rgba(7, 59, 76, 0.1);
+}
+
+.org {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.cardName {
+  font-weight: 600;
+  font-size: 13.5px;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.value {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 15px;
+  margin-top: 10px;
+}
+
+.meter {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--soft);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.lateCard .date {
+  color: var(--raspberry-text);
+  font-weight: 600;
+}
+
+.noDate {
+  font-style: italic;
+}
+
+.lateFlag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--raspberry-text);
+  font-weight: 700;
+  font-size: 11px;
+  font-family: var(--font-sans);
+}
+
+.lateFlag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--raspberry);
+}
+
+.add {
+  margin: 0 8px 10px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  flex: none;
+}
+
+.add:hover {
+  background: rgba(255, 255, 255, 0.9);
+}

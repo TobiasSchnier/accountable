@@ -1,0 +1,7 @@
+.late {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--raspberry-text);
+  font-weight: 600;
+}

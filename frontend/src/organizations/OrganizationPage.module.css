@@ -1,0 +1,11 @@
+.contactRow {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+}
+
+.dealRow {
+  grid-template-columns: minmax(0, 1.5fr) 120px 110px 170px;
+}
+
+.dealRow > :nth-child(3) {
+  text-align: right;
+}

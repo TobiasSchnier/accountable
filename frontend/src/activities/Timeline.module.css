@@ -1,0 +1,162 @@
+.logBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  margin-bottom: 18px;
+}
+
+.logBar button {
+  background: #fff;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.logBar button:hover {
+  background: #fff !important;
+  box-shadow: var(--shadow-card);
+}
+
+.logLabel {
+  font-weight: 600;
+  font-size: 13px;
+  margin-right: auto;
+}
+
+.empty {
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 4px;
+  position: relative;
+}
+
+.list::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--soft);
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 10px 0;
+  align-items: start;
+}
+
+.stage {
+  grid-template-columns: 28px minmax(0, 1fr);
+  padding: 6px 0;
+}
+
+.stage > span:first-child {
+  margin-left: 2px;
+}
+
+.body {
+  min-width: 0;
+}
+
+.text {
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.stageLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.meta :global(.mono) {
+  font-size: 11.5px;
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cerulean-text);
+}
+
+.source:hover {
+  text-decoration: underline;
+}
+
+.followUp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 8px;
+  background: var(--soft);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.overdue {
+  background: var(--raspberry-tint);
+  color: var(--raspberry-text);
+  font-weight: 600;
+}
+
+.done {
+  color: var(--muted);
+}
+
+.done > span {
+  text-decoration: line-through;
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--tick);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tick:hover {
+  box-shadow: inset 0 0 0 1.5px var(--green-text);
+}
+
+.tick[aria-checked="true"] {
+  background: var(--green);
+  box-shadow: none;
+}

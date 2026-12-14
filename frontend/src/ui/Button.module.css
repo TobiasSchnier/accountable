@@ -1,0 +1,119 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 0;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.12s, box-shadow 0.12s;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.primary {
+  background: var(--green);
+  color: var(--ink);
+}
+
+.primary:hover:not(:disabled) {
+  background: #05c493;
+}
+
+.secondary {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.secondary:hover:not(:disabled) {
+  background: #e2eaec;
+}
+
+.danger {
+  background: var(--raspberry);
+  color: #fff;
+  font-weight: 700;
+}
+
+.danger:hover:not(:disabled) {
+  background: #e23a62;
+}
+
+.ghost {
+  background: transparent;
+  color: var(--ink);
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+.icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-control);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.iconDanger:hover {
+  background: var(--raspberry-tint);
+  color: var(--raspberry-text);
+}
+
+/* Tooltip from the label */
+.icon::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  z-index: 20;
+}
+
+.icon[data-tip-at="below"]::after {
+  bottom: auto;
+  top: calc(100% + 6px);
+}
+
+.icon[data-tip-at="left"]::after {
+  bottom: auto;
+  left: auto;
+  right: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.icon:hover::after,
+.icon:focus-visible::after {
+  opacity: 1;
+  transition-delay: 0.25s;
+}

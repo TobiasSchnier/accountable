@@ -1,0 +1,47 @@
+.filter {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.filter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter button:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+
+.filter .active,
+.filter .active:hover {
+  background: var(--green-tint);
+  color: var(--green-text);
+  font-weight: 600;
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.active .count {
+  background: #fff;
+}

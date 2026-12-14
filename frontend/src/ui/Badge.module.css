@@ -1,0 +1,32 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  vertical-align: middle;
+}
+
+.stageNew { background: var(--stage-new); }
+.stageQualified { background: var(--stage-qualified); }
+.stageProposal { background: var(--stage-proposal); }
+.stageNegotiation { background: var(--stage-negotiation); color: #fff; font-weight: 700; }
+.stageWon { background: var(--stage-won); }
+.stageLost { background: var(--stage-lost); }
+
+.statusLead { background: var(--coral); }
+.statusQualified { background: var(--marigold); }
+.statusCustomer { background: var(--green); }
+
+.late {
+  background: var(--raspberry-tint);
+  color: var(--raspberry-text);
+  height: 20px;
+  padding: 0 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+}

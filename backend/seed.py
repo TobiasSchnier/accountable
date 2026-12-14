@@ -1,0 +1,434 @@
+"""Sample data from spec section 7, dated relative to today.
+
+`python -m backend.seed` empties the tables and fills them again, inside the existing file,
+so it works while the app is running. A fixed random seed gives the same records every time.
+"""
+
+import calendar
+import random
+from datetime import date, datetime, time, timedelta
+
+from sqlalchemy import delete, insert
+
+from backend import db
+from backend.crm.dashboard import month_start
+from backend.crm.deals import PROBABILITY, STAGES
+from backend.crm.tables import activities, contacts, deals, organizations
+
+# [name, industry, how many contacts]
+ORGANIZATIONS = [
+    ("Halden Logistics", "Logistics", 4),
+    ("Brightwater Health", "Healthcare", 3),
+    ("Rivermint Retail", "Retail", 4),
+    ("Elmstead Tools", "Manufacturing", 2),
+    ("Pinecrest Insurance", "Financial services", 4),
+    ("Arcadia Print", "Manufacturing", 3),
+    ("Nordlicht Energy", "Energy", 3),
+    ("Solace Care Homes", "Healthcare", 3),
+    ("Fenwick Legal", "Professional services", 2),
+    ("Copperline Freight", "Logistics", 3),
+    ("Harbor & Vine", "Retail", 3),
+    ("Juniper Clinics", "Healthcare", 4),
+    ("Vantor Robotics", "Manufacturing", 3),
+    ("Greyfield Partners", "Professional services", 3),
+    ("Saltmarsh Foods", "Food and drink", 3),
+    ("Lumen Dental", "Healthcare", 2),
+    ("Bluepeak Analytics", "Software", 2),
+    ("Ferro & Lane Manufacturing", "Manufacturing", 4),
+    ("Orchard Retail Group", "Retail", 3),
+    ("Kestrel Software", "Software", 3),
+    ("Atlas Packaging", "Manufacturing", 3),
+    ("Marlow Advisory", "Professional services", 3),
+    ("Cobalt Freight", "Logistics", 2),
+    ("Quarry Works", "Construction", 2),
+    ("Tidewater Studios", "Media", 1),
+]
+
+NOTES = {
+    "Harbor & Vine": "Family-run wine and deli chain, 14 shops.",
+    "Pinecrest Insurance": "Procurement needs three quotes for anything over €50,000.",
+    "Marlow Advisory": "Prefers quarterly invoicing.",
+    "Juniper Clinics": "Twelve clinics, central IT team in the head office.",
+}
+
+# The contact named on each organization's deals, and their job title
+MAIN_CONTACTS = {
+    "Halden Logistics": ("Mara Lindqvist", "Head of Operations"),
+    "Brightwater Health": ("Owen Achterberg", "IT Director"),
+    "Rivermint Retail": ("Priya Natarajan", "Head of Digital"),
+    "Pinecrest Insurance": ("Daniel Okafor", "Claims Director"),
+    "Arcadia Print": ("Sofia Brandt", "Production Manager"),
+    "Nordlicht Energy": ("Jonas Weber", "Head of Innovation"),
+    "Solace Care Homes": ("Hannah Price", "Operations Director"),
+    "Fenwick Legal": ("Leo Marchetti", "Managing Partner"),
+    "Copperline Freight": ("Ruth Ellison", "Fleet Manager"),
+    "Harbor & Vine": ("Tomás Rivera", "Owner"),
+    "Juniper Clinics": ("Amara Osei", "Head of IT"),
+    "Vantor Robotics": ("Felix Hartmann", "Plant Manager"),
+    "Greyfield Partners": ("Nina Kowalski", "Finance Director"),
+    "Saltmarsh Foods": ("Ben Castillo", "Quality Manager"),
+    "Lumen Dental": ("Grace Liu", "Practice Manager"),
+    "Ferro & Lane Manufacturing": ("Ivan Petrov", "Engineering Director"),
+    "Orchard Retail Group": ("Chloe Martin", "Store Systems Lead"),
+    "Kestrel Software": ("Ravi Menon", "CTO"),
+    "Atlas Packaging": ("Elena Novak", "Operations Manager"),
+    "Marlow Advisory": ("Isabel Fry", "COO"),
+    "Cobalt Freight": ("Marcus Doyle", "Commercial Director"),
+    "Quarry Works": ("Sam Whitfield", "Site Director"),
+}
+
+FIRST_NAMES = [
+    "Alex", "Bea", "Carlos", "Dana", "Emil", "Fatima", "George", "Helena", "Ines", "Jakob", "Kira", "Liam",
+    "Maya", "Niko", "Olivia", "Pavel", "Quinn", "Rosa", "Stefan", "Tara", "Umar", "Vera", "Will", "Yara",
+    "Zoe", "Anton", "Clara", "David", "Eva", "Finn", "Greta", "Hugo", "Ida", "Jonas", "Lena", "Mateo",
+]
+LAST_NAMES = [
+    "Adler", "Barros", "Chen", "Dahl", "Evans", "Fischer", "Garcia", "Hansen", "Ibsen", "Jensen", "Klein",
+    "Larsen", "Moreau", "Nilsen", "Owens", "Patel", "Quist", "Rossi", "Schmidt", "Torres", "Ueda", "Vogel",
+    "Walsh", "Young", "Zimmer", "Berg", "Costa", "Doherty", "Ek", "Foster", "Grant", "Holm",
+]
+JOB_TITLES = [
+    "Procurement Manager", "Finance Manager", "IT Manager", "Operations Analyst", "Office Manager",
+    "Buyer", "Project Manager", "Head of Sales", "Facilities Manager", "Systems Administrator",
+    "Marketing Manager", "Logistics Coordinator", "HR Manager", "Data Analyst", None,
+]
+
+# [name, organization, main contact, stage, value, days from today to close, probability set by hand]
+OPEN_DEALS = [
+    ("Route planning pilot", "Halden Logistics", True, "New", 18000, 75),
+    ("Patient portal", "Brightwater Health", True, "New", 64000, 108),
+    ("Store analytics", "Rivermint Retail", True, "New", 22500, 92),
+    ("Shop-floor tablets", "Elmstead Tools", False, "New", 9800, 61),
+    ("Policy admin review", "Pinecrest Insurance", True, "New", 41000, 120),
+    ("Label printers", "Arcadia Print", True, "New", 6400, 38),
+    ("Energy dashboard", "Nordlicht Energy", True, "New", 27000, 117),
+    ("Care rota software", "Solace Care Homes", True, "New", 15500, -8),
+    ("Contract archive", "Fenwick Legal", True, "New", 12000, 96),
+    ("Fleet telematics", "Copperline Freight", True, "Qualified", 88000, 76),
+    ("E-commerce replatform", "Harbor & Vine", True, "Qualified", 120000, 107),
+    ("Lab data integration", "Juniper Clinics", True, "Qualified", 46500, 40),
+    ("Vision inspection cameras", "Vantor Robotics", True, "Qualified", 73000, 65),
+    ("Payroll consolidation", "Greyfield Partners", True, "Qualified", 31000, -15),
+    ("Cold-chain sensors", "Saltmarsh Foods", True, "Qualified", 39500, 88),
+    ("Clinic scheduling", "Lumen Dental", True, "Qualified", 17800, 47),
+    ("Analytics seats", "Bluepeak Analytics", False, "Qualified", 8200, 5),
+    ("Warehouse scanners", "Halden Logistics", True, "Proposal", 54000, 33),
+    ("Line automation phase 2", "Ferro & Lane Manufacturing", True, "Proposal", 215000, 103),
+    ("Claims workflow", "Pinecrest Insurance", True, "Proposal", 96000, -3),
+    ("POS hardware refresh", "Orchard Retail Group", True, "Proposal", 142000, 61),
+    ("Support renewal 2027", "Kestrel Software", True, "Proposal", 28000, 18),
+    ("Packaging line sensors", "Atlas Packaging", True, "Proposal", 61500, 54),
+    ("Print fleet lease", "Arcadia Print", True, "Proposal", 23400, 9),
+    ("Group-wide CRM rollout", "Marlow Advisory", True, "Negotiation", 178000, 38, 70),
+    ("Freight API licence", "Cobalt Freight", True, "Negotiation", 67000, 5),
+    ("Clinic network upgrade", "Juniper Clinics", True, "Negotiation", 112000, -11),
+    ("Robot cell maintenance", "Vantor Robotics", True, "Negotiation", 49000, 26),
+    ("Store Wi-Fi refresh", "Rivermint Retail", True, "Negotiation", 38500, 16),
+    ("Quarry telemetry", "Quarry Works", True, "Negotiation", 54800, 32),
+]
+
+# [name, organization, main contact, stage, value, months back, day of the month], most recent first
+CLOSED_DEALS = [
+    ("Robot cell install", "Vantor Robotics", True, "Won", 61200, 0, 4),
+    ("Claims portal", "Pinecrest Insurance", True, "Won", 83900, 1, 18),
+    ("Advisory retainer", "Greyfield Partners", True, "Won", 25000, 2, 30),
+    ("Imaging archive", "Brightwater Health", True, "Won", 27000, 2, 15),
+    ("Fleet tablets", "Halden Logistics", True, "Won", 58500, 2, 2),
+    ("Tooling inventory", "Elmstead Tools", False, "Won", 30000, 3, 25),
+    ("Cold storage audit", "Saltmarsh Foods", True, "Won", 44100, 3, 10),
+    ("Resident app", "Solace Care Homes", True, "Won", 35000, 4, 26),
+    ("Line sensors", "Ferro & Lane Manufacturing", True, "Won", 61400, 4, 5),
+    ("Kiosk rollout", "Orchard Retail Group", True, "Won", 52300, 5, 16),
+    ("Document portal", "Fenwick Legal", True, "Won", 34000, 6, 22),
+    ("Smart meters pilot", "Nordlicht Energy", True, "Won", 54000, 6, 3),
+    ("Lease renewal", "Arcadia Print", True, "Won", 25000, 7, 29),
+    ("Depot scanners", "Copperline Freight", True, "Won", 39800, 7, 12),
+    ("Training days", "Marlow Advisory", True, "Won", 23000, 8, 27),
+    ("Annual licences", "Kestrel Software", True, "Won", 48200, 8, 8),
+    ("Website rebuild", "Harbor & Vine", True, "Won", 36000, 9, 19),
+    ("Barcode labels", "Atlas Packaging", True, "Won", 27000, 10, 24),
+    ("Scheduling module", "Lumen Dental", True, "Won", 31500, 10, 6),
+    ("Data warehouse setup", "Bluepeak Analytics", False, "Won", 42000, 11, 14),
+    ("Tablet refresh", "Lumen Dental", True, "Lost", 9500, 0, 8),
+    ("Packaging ERP", "Atlas Packaging", True, "Lost", 48000, 1, 12),
+    ("Solar monitoring", "Nordlicht Energy", True, "Lost", 36500, 2, 21),
+    ("HR suite", "Marlow Advisory", True, "Lost", 57000, 3, 28),
+    ("Clinic kiosks", "Juniper Clinics", True, "Lost", 22000, 3, 4),
+    ("Print MIS", "Arcadia Print", True, "Lost", 31000, 5, 23),
+    ("Plant survey", "Quarry Works", True, "Lost", 12000, 6, 9),
+    ("Loyalty app", "Rivermint Retail", True, "Lost", 44000, 8, 16),
+    ("Van tracking", "Cobalt Freight", True, "Lost", 26500, 9, 11),
+    ("Call centre seats", "Pinecrest Insurance", False, "Lost", 19000, 11, 21),
+]
+
+# Open follow-ups: [days from today, description, "deal" or "contact", deal name or contact name]
+FOLLOW_UPS = [
+    (-6, "Send revised quote", "deal", "Claims workflow"),
+    (-4, "Call back about budget sign-off", "contact", "Hannah Price"),
+    (-2, "Chase signed order form", "deal", "Clinic network upgrade"),
+    (0, "Book demo for the finance team", "contact", "Nina Kowalski"),
+    (0, "Confirm delivery dates", "deal", "Freight API licence"),
+    (2, "Share case study", "contact", "Tomás Rivera"),
+    (3, "Prepare negotiation pack", "deal", "Group-wide CRM rollout"),
+    (5, "Check site survey results", "deal", "Line automation phase 2"),
+    (8, "Intro call with new IT lead", "contact", "Chloe Martin"),
+    (12, "Renewal reminder", "deal", "Support renewal 2027"),
+]
+
+# The latest entries, as the dashboard's recent activity shows them:
+# [days ago, time, type, description or (from, to), "deal" or "contact", name]
+RECENT = [
+    (0, "10:42", "stage_change", ("Proposal", "Negotiation"), "deal", "Quarry telemetry"),
+    (0, "09:15", "call", "Agreed scope for phase 1, pricing next week.", "contact", "Ruth Ellison"),
+    (1, "16:30", "email", "Sent proposal v2 with a three-year option.", "deal", "POS hardware refresh"),
+    (1, "11:05", "stage_change", ("Qualified", "Proposal"), "deal", "Print fleet lease"),
+    (2, "14:20", "note", "Budget approved for Q1, decision by end of January.", "deal", "Fleet telematics"),
+    (3, "17:45", "call", "Legal are reviewing the licence terms.", "deal", "Freight API licence"),
+    (4, "13:10", "email", "Introduced us to their operations director.", "contact", "Mara Lindqvist"),
+    (6, "10:20", "note", "Prefers quarterly invoicing.", "contact", "Isabel Fry"),
+]
+
+DESCRIPTIONS = {
+    "note": [
+        "Decision maker is the finance director.",
+        "Budget is set in January for the whole year.",
+        "Competitor quoted lower but with a longer lead time.",
+        "Wants references from a customer in the same industry.",
+        "Asked for a pilot at one site before a full rollout.",
+        "Existing contract with their current supplier ends in spring.",
+        "IT team is small, so they want a managed service.",
+        "Prefers to talk by phone rather than email.",
+        "Sustainability report matters to their board.",
+        "Purchase orders need two signatures.",
+        "Met at the trade fair, interested in a demo.",
+        "Reorganisation under way, timing may slip.",
+    ],
+    "call": [
+        "Walked through the pricing options.",
+        "Discussed timeline and the people involved.",
+        "Answered questions about support hours.",
+        "Agreed next steps for the technical review.",
+        "Checked in after the demo, positive feedback.",
+        "Talked about volumes for next year.",
+        "Clarified the scope of the first phase.",
+        "Left a voicemail, will try again next week.",
+        "Introductory call, sent a short overview after.",
+        "Reviewed the draft contract together.",
+    ],
+    "email": [
+        "Sent the product overview and price list.",
+        "Shared two customer case studies.",
+        "Followed up on the open questions from the call.",
+        "Sent the meeting notes and agreed actions.",
+        "Confirmed the date for the on-site visit.",
+        "Sent the updated quote.",
+        "Shared the implementation plan.",
+        "Replied to their security questionnaire.",
+        "Thanked them for the meeting.",
+        "Sent the contract for review.",
+    ],
+}
+
+TARGET_ACTIVITIES = 200
+
+
+def _date_in_month(today: date, months_back: int, day: int) -> date:
+    first = month_start(today, months_back)
+    last_day = calendar.monthrange(first.year, first.month)[1]
+    chosen = first.replace(day=min(day, last_day))
+    return min(chosen, today)
+
+
+def _at(day: date, clock: str, now: datetime) -> datetime:
+    hours, minutes = (int(x) for x in clock.split(":"))
+    moment = datetime.combine(day, time(hours, minutes))
+    if moment > now:  # Today's entries stay in the past, whatever time the seed runs
+        moment = max(datetime.combine(day, time(0, 0)), now - timedelta(minutes=5))
+    return moment
+
+
+def _working_time(rng: random.Random, day: date, now: datetime) -> datetime:
+    return _at(day, f"{rng.randint(8, 17)}:{rng.choice([0, 5, 10, 15, 20, 30, 40, 45, 50])}", now)
+
+
+def _slug(name: str) -> str:
+    return "".join(ch for ch in name.lower().replace("&", "and") if ch.isalnum())
+
+
+def seed() -> None:
+    """Empties the tables and fills them with the sample data."""
+    rng = random.Random(2026)
+    today = date.today()
+    now = datetime.now().replace(second=0, microsecond=0)
+    db.create_all()
+
+    with db.get_engine().begin() as conn:
+        for table in (activities, deals, contacts, organizations):
+            conn.execute(delete(table))
+
+        # Organizations
+        org_ids: dict[str, int] = {}
+        for name, industry, _ in ORGANIZATIONS:
+            first_word = name.split()[0].lower().replace("&", "")
+            org_ids[name] = conn.execute(
+                insert(organizations).values(
+                    name=name,
+                    website=f"https://{_slug(first_word)}.example",
+                    industry=industry,
+                    notes=NOTES.get(name),
+                )
+            ).inserted_primary_key[0]
+
+        # Contacts: the main contacts first, then the rest of each organization, then a few on their own
+        won_orgs = {org for _, org, has_contact, stage, *_ in CLOSED_DEALS if stage == "Won" and has_contact}
+        people: list[dict] = []
+        used_names = {name for name, _ in MAIN_CONTACTS.values()}
+        for org, _, size in ORGANIZATIONS:
+            members = []
+            if org in MAIN_CONTACTS:
+                name, title = MAIN_CONTACTS[org]
+                status = "Customer" if org in won_orgs else "Qualified"
+                members.append({"name": name, "job_title": title, "status": status, "main": True})
+            while len(members) < size:
+                members.append({"name": None, "job_title": rng.choice(JOB_TITLES), "status": None, "main": False})
+            for member in members:
+                member["org"] = org
+            people.extend(members)
+        for _ in range(75 - len(people)):
+            people.append({"name": None, "job_title": rng.choice(JOB_TITLES), "status": None, "main": False, "org": None})
+
+        others = [p for p in people if p["status"] is None]
+        customers_left = 25 - sum(1 for p in people if p["status"] == "Customer")
+        qualified_left = 20 - sum(1 for p in people if p["status"] == "Qualified")
+        statuses = ["Customer"] * customers_left + ["Qualified"] * qualified_left
+        statuses += ["Lead"] * (len(others) - len(statuses))
+        rng.shuffle(statuses)
+        for person, status in zip(others, statuses):
+            person["status"] = status
+            while person["name"] is None or person["name"] in used_names:
+                person["name"] = f"{rng.choice(FIRST_NAMES)} {rng.choice(LAST_NAMES)}"
+            used_names.add(person["name"])
+
+        contact_ids: dict[str, int] = {}
+        contact_list: list[tuple[int, str]] = []
+        for person in people:
+            first, last = person["name"].lower().split(" ", 1)
+            domain = f"{_slug(person['org'].split()[0])}.example" if person["org"] else "mail.example"
+            new_id = conn.execute(
+                insert(contacts).values(
+                    name=person["name"],
+                    email=f"{_slug(first)}.{_slug(last)}@{domain}",
+                    phone=f"+49 {rng.randint(30, 89)} {rng.randint(100, 999)} {rng.randint(1000, 9999)}",
+                    job_title=person["job_title"],
+                    organization_id=org_ids[person["org"]] if person["org"] else None,
+                    status=person["status"],
+                )
+            ).inserted_primary_key[0]
+            contact_ids[person["name"]] = new_id
+            contact_list.append((new_id, person["name"]))
+
+        # Deals
+        deal_ids: dict[str, int] = {}
+        positions = {stage: 0 for stage in STAGES}
+        deal_facts: list[dict] = []
+
+        def add_deal(name, org, has_contact, stage, value, close, probability):
+            contact_id = contact_ids[MAIN_CONTACTS[org][0]] if has_contact else None
+            deal_ids[name] = conn.execute(
+                insert(deals).values(
+                    name=name,
+                    organization_id=org_ids[org],
+                    contact_id=contact_id,
+                    stage=stage,
+                    value=value,
+                    probability=probability,
+                    close_date=close,
+                    position=positions[stage],
+                )
+            ).inserted_primary_key[0]
+            positions[stage] += 1
+            deal_facts.append({"id": deal_ids[name], "stage": stage, "close": close, "contact_id": contact_id})
+
+        for name, org, has_contact, stage, value, days, *typed in OPEN_DEALS:
+            add_deal(name, org, has_contact, stage, value, today + timedelta(days=days), typed[0] if typed else PROBABILITY[stage])
+        for name, org, has_contact, stage, value, months_back, day in CLOSED_DEALS:
+            add_deal(name, org, has_contact, stage, value, _date_in_month(today, months_back, day), PROBABILITY[stage])
+
+        # Activities
+        rows: list[dict] = []
+        recent_names = {name for *_, name in RECENT}
+
+        def entry(moment: datetime, kind: str, *, contact_id=None, deal_id=None, description="", **extra):
+            rows.append(
+                {
+                    "type": kind,
+                    "contact_id": contact_id,
+                    "deal_id": deal_id,
+                    "description": description,
+                    "occurred_at": moment,
+                    "follow_up_date": extra.get("follow_up_date"),
+                    "done": extra.get("done", False),
+                    "from_stage": extra.get("from_stage"),
+                    "to_stage": extra.get("to_stage"),
+                }
+            )
+
+        def target(kind: str, name: str) -> dict:
+            return {"deal_id": deal_ids[name]} if kind == "deal" else {"contact_id": contact_ids[name]}
+
+        for days_ago, clock, kind, text, on, name in RECENT:
+            moment = _at(today - timedelta(days=days_ago), clock, now)
+            if kind == "stage_change":
+                entry(moment, kind, from_stage=text[0], to_stage=text[1], **target(on, name))
+            else:
+                entry(moment, kind, description=text, **target(on, name))
+
+        for days, text, on, name in FOLLOW_UPS:
+            logged = today - timedelta(days=rng.randint(3, 14))
+            entry(_working_time(rng, logged, now), rng.choice(["note", "call", "email"]), description=text,
+                  follow_up_date=today + timedelta(days=days), **target(on, name))
+
+        # Stage changes: each closed deal's last move, and earlier moves on most open deals
+        for fact, (name, *_rest) in zip(deal_facts, OPEN_DEALS + CLOSED_DEALS):
+            stage = fact["stage"]
+            if stage in ("Won", "Lost"):
+                from_stage = "Negotiation" if stage == "Won" else rng.choice(["Qualified", "Proposal", "Negotiation"])
+                entry(_working_time(rng, fact["close"], now), "stage_change", deal_id=fact["id"],
+                      from_stage=from_stage, to_stage=stage)
+            elif stage != "New" and name not in recent_names and rng.random() < 0.6:
+                index = STAGES.index(stage)
+                day = today - timedelta(days=rng.randint(7, 40))
+                entry(_working_time(rng, day, now), "stage_change", deal_id=fact["id"],
+                      from_stage=STAGES[index - 1], to_stage=stage)
+
+        # Notes, calls and emails over the past year, until there are about 200 entries
+        while len(rows) < TARGET_ACTIVITIES:
+            kind = rng.choice(["note", "call", "call", "email", "email"])
+            on_deal = rng.random() < 0.5
+            if on_deal:
+                fact = rng.choice(deal_facts)
+                last = fact["close"] if fact["stage"] in ("Won", "Lost") else today - timedelta(days=1)
+                last = min(last, today - timedelta(days=1))
+                day = last - timedelta(days=rng.randint(0, 75))
+                where = {"deal_id": fact["id"]}
+            else:
+                day = today - timedelta(days=rng.randint(7, 360))
+                where = {"contact_id": rng.choice(contact_list)[0]}
+            follow_up = {}
+            if rng.random() < 0.15:  # A follow-up that was done in the past
+                follow_up = {"follow_up_date": day + timedelta(days=rng.randint(2, 10)), "done": True}
+                if follow_up["follow_up_date"] >= today:
+                    follow_up = {}
+            entry(_working_time(rng, day, now), kind, description=rng.choice(DESCRIPTIONS[kind]), **where, **follow_up)
+
+        stamp = {"created_at": now, "updated_at": now}
+        conn.execute(insert(activities), [{**row, **stamp} for row in rows])
+
+
+def main() -> None:
+    seed()
+    print(f"Sample data loaded into {db.db_path()}.")
+
+
+if __name__ == "__main__":
+    main()

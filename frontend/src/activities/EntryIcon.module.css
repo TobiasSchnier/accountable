@@ -1,0 +1,28 @@
+.icon {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+
+.call {
+  background: #fff1d6;
+  color: var(--marigold-text);
+}
+
+.email {
+  background: #ddf0f6;
+  color: var(--cerulean-text);
+}
+
+.note {
+  background: #fde6de;
+  color: var(--coral-text);
+}
+
+.stage_change {
+  background: var(--green-tint);
+  color: var(--green-text);
+}

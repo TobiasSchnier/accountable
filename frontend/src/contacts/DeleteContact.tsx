@@ -41,6 +41,8 @@ export function DeleteContact({ contact, onCancel, onDeleted }: Props) {
           ) : null}
           {counts.activities === 0 && counts.deals === 0 ? <p>This can't be undone.</p> : null}
         </>
+      ) : preview.isError ? (
+        <p role="alert">Couldn't check what's linked, so nothing can be deleted yet. Cancel and try again.</p>
       ) : (
         <p className="muted">Checking what's linked…</p>
       )}

@@ -63,32 +63,50 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
   const current = contacts.find((c) => c.id === values.contact_id);
   if (current && !organizationContacts.includes(current)) organizationContacts.unshift(current);
 
-  // Concern 6: moving a deal to an organization its main contact isn't at clears the contact.
+  // A contact cleared by a change of organization comes back when the organization fits them again.
+  const [setAside, setSetAside] = useState<number | null>(null);
+
+  // Concern 6: moving a deal to an organization its main contact isn't at clears the contact, and
+  // the form says so. That's the stored contact, or one picked in this form before the change.
   const originalContact = deal?.contact_id ? contacts.find((c) => c.id === deal.contact_id) : undefined;
-  const contactWillClear =
+  const originalWillClear =
     !!deal &&
     !!originalContact &&
     values.organization_id !== deal.organization_id &&
     values.contact_id === null &&
     originalContact.organization_id !== values.organization_id;
+  const clearedContact =
+    (values.organization_id !== null && values.contact_id === null && setAside !== null ? contacts.find((c) => c.id === setAside) : undefined) ??
+    (originalWillClear ? originalContact : undefined);
   const newOrganizationName = organizations.find((o) => o.id === values.organization_id)?.name;
 
   function changeOrganization(id: number | null) {
-    const contact = contacts.find((c) => c.id === values.contact_id);
-    const keepContact = contact && contact.organization_id === id;
-    setValues((v) => ({ ...v, organization_id: id, contact_id: keepContact ? v.contact_id : null }));
-    form.check({});
+    const candidate = values.contact_id ?? setAside;
+    const contact = contacts.find((c) => c.id === candidate);
+    // The deal keeps a main contact who moved organization later, as long as the deal's organization doesn't change.
+    const fits = !!contact && (contact.organization_id === id || (!!deal && contact.id === deal.contact_id && id === deal.organization_id));
+    setValues((v) => ({ ...v, organization_id: id, contact_id: fits ? candidate : null }));
+    setSetAside(fits ? null : candidate);
+    form.clearErrors("organization_id", "contact_id");
+  }
+
+  function changeContact(id: number | null) {
+    setSetAside(null);
+    set("contact_id", id);
   }
 
   // The stage rules, as the server applies them, so the form shows what will be saved.
+  // Going back to the stage the form opened with brings back the values it opened with.
   function changeStage(stage: Stage) {
     setValues((v) => {
       const next = { ...v, stage };
-      if (!touched.probability) next.probability = PROBABILITY[stage];
+      if (!touched.probability) next.probability = stage === initial.stage ? initial.probability : PROBABILITY[stage];
       if (!touched.close_date) {
-        if (!isOpen(stage)) next.close_date = todayISO();
-        else if (deal && !isOpen(deal.stage)) next.close_date = null;
-        else next.close_date = initial.close_date && isOpen(initial.stage) ? initial.close_date : suggestedCloseDate();
+        if (stage === initial.stage) next.close_date = initial.close_date;
+        else if (!isOpen(stage)) next.close_date = todayISO();
+        // Between open stages the stored date stays as it is, even when there is none, as on the board.
+        else if (deal) next.close_date = isOpen(deal.stage) ? deal.close_date : null;
+        else next.close_date = isOpen(initial.stage) ? initial.close_date : suggestedCloseDate();
       }
       return next;
     });
@@ -105,6 +123,7 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
     if (values.probability === null || Number.isNaN(values.probability)) found.probability = "Required.";
     else if (values.probability < 0) found.probability = "Must be 0 or more.";
     else if (values.probability > 100) found.probability = "Must be 100 or less.";
+    if (!isOpen(values.stage) && !values.close_date) found.close_date = "Enter the date the deal was won or lost.";
     return found;
   }
 
@@ -155,7 +174,7 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
             className={inputClass}
             value={values.contact_id ?? ""}
             disabled={values.organization_id === null}
-            onChange={(e) => set("contact_id", e.target.value ? Number(e.target.value) : null)}
+            onChange={(e) => changeContact(e.target.value ? Number(e.target.value) : null)}
           >
             <option value="">No main contact</option>
             {organizationContacts.map((c) => (
@@ -166,9 +185,9 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
           </select>
         )}
       </Field>
-      {contactWillClear ? (
+      {clearedContact ? (
         <div className={styles.warning} role="alert">
-          {originalContact.name} isn't at {newOrganizationName ?? "this organization"}, so saving will clear the main contact.
+          {clearedContact.name} isn't at {newOrganizationName ?? "this organization"}, so saving will clear the main contact.
         </div>
       ) : null}
       <div className={styles.pair}>

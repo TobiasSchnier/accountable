@@ -8,7 +8,6 @@ import {
   closestCorners,
   getFirstCollision,
   pointerWithin,
-  rectIntersection,
   useSensor,
   useSensors,
   type Announcements,
@@ -68,28 +67,33 @@ export function PipelinePage() {
 
   /**
    * dnd-kit's approach for several sortable lists: find the column under the pointer, then the
-   * closest card in it. Holding on to the last target while a crossing settles stops the card
-   * from flickering between two columns.
+   * closest card in it. A card changes column only when the pointer is inside that column, and
+   * not again until the layout has settled. Guessing from overlap in the gap between two columns
+   * made the card flip between them on every render until React gave up.
    */
   const collisionDetection: CollisionDetection = useCallback((args) => {
     const current = columnsRef.current;
     if (args.pointerCoordinates === null) return closestCorners(args); // Keyboard moves
-    const pointer = pointerWithin(args);
-    let overId = getFirstCollision(pointer.length > 0 ? pointer : rectIntersection(args), "id");
-    if (overId != null && current) {
-      const key = String(overId);
-      if (key.startsWith("column:")) {
-        const ids = new Set(current[key.slice("column:".length) as Stage].map((d) => d.id));
-        if (ids.size > 0) {
-          const closest = closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => ids.has(Number(c.id))) });
-          overId = closest[0]?.id ?? overId;
-        }
-      }
-      lastOverId.current = overId;
-      return [{ id: overId }];
+    let overId = getFirstCollision(pointerWithin(args), "id");
+    if (overId == null || !current) {
+      // Between columns or off the board: the card stays where it last was.
+      return lastOverId.current != null ? [{ id: lastOverId.current }] : [];
     }
-    if (justCrossed.current) lastOverId.current = args.active.id;
-    return lastOverId.current != null ? [{ id: lastOverId.current }] : [];
+    const key = String(overId);
+    const target = key.startsWith("column:") ? (key.slice("column:".length) as Stage) : findStage(current, Number(overId));
+    if (justCrossed.current && target !== findStage(current, Number(args.active.id))) {
+      lastOverId.current = args.active.id;
+      return [{ id: args.active.id }];
+    }
+    if (key.startsWith("column:") && target) {
+      const ids = new Set(current[target].map((d) => d.id));
+      if (ids.size > 0) {
+        const closest = closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => ids.has(Number(c.id))) });
+        overId = closest[0]?.id ?? overId;
+      }
+    }
+    lastOverId.current = overId;
+    return [{ id: overId }];
   }, []);
 
   const sensors = useSensors(
@@ -215,6 +219,9 @@ export function PipelinePage() {
       <DndContext
         sensors={sensors}
         collisionDetection={collisionDetection}
+        // Scroll the board sideways only near its edge. dnd-kit's default zone (a fifth of the width)
+        // covered the whole Won column, so aiming at Won scrolled Lost under the pointer.
+        autoScroll={{ threshold: { x: 0.05, y: 0.2 } }}
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDragEnd={onDragEnd}

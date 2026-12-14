@@ -25,6 +25,13 @@ export function useForm<V extends Record<string, unknown>>(initial: V) {
     return Object.keys(found).length === 0;
   }
 
+  /** Takes the errors off these fields, and the message at the top once no field has one left. */
+  function clearErrors(...keys: (keyof V & string)[]) {
+    const rest = Object.fromEntries(Object.entries(errors).filter(([key]) => !keys.includes(key as keyof V & string)));
+    setErrors(rest);
+    if (Object.keys(rest).length === 0) setFormError(undefined);
+  }
+
   async function save<T>(run: () => Promise<T>, what: string): Promise<T | undefined> {
     try {
       const result = await run();
@@ -42,7 +49,7 @@ export function useForm<V extends Record<string, unknown>>(initial: V) {
     }
   }
 
-  return { values, set, setValues, errors, formError, check, save };
+  return { values, set, setValues, errors, formError, check, clearErrors, save };
 }
 
 export function capitalize(text: string): string {

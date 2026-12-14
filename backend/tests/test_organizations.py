@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_create_read_update(client):
     created = client.post("/api/organizations", json={"name": "Northwind Traders", "industry": "Retail"}).json()
     assert created["name"] == "Northwind Traders"
@@ -53,6 +56,22 @@ def test_website_gets_https_when_no_scheme(client):
     assert plain["website"] == "https://acme.example"
     with_scheme = client.post("/api/organizations", json={"name": "B", "website": "http://b.example"}).json()
     assert with_scheme["website"] == "http://b.example"
+
+
+@pytest.mark.parametrize("website", ["javascript://%0aalert(1)", "ftp://files.example", "data://text/html,hi"])
+def test_website_must_be_http_or_https(client, website):
+    response = client.post("/api/organizations", json={"name": "A", "website": website})
+    assert response.status_code == 422
+    assert response.json()["errors"]["website"] == "Enter a web address starting with http:// or https://."
+
+
+def test_website_limit_counts_the_added_https(client):
+    host = "a" * 492 + ".example"  # 500 characters, 508 with https://
+    response = client.post("/api/organizations", json={"name": "A", "website": host})
+    assert response.status_code == 422
+    assert response.json()["errors"]["website"] == "Use 500 characters or fewer."
+    fits = "a" * 484 + ".example"  # 500 characters with https://
+    assert client.post("/api/organizations", json={"name": "B", "website": fits}).status_code == 201
 
 
 def test_industries_lists_each_once_in_order(client, make):

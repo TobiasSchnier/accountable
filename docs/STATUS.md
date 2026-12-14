@@ -51,3 +51,66 @@ The data lives in `data/accountable.db`. The tests use databases of their own, s
 - The test web server runs Vite with `--bypass-lock`, so `npm test` works while `npm run dev` is running.
 - Toasts let clicks through to whatever is under them and have no close button, so they never block the Save button.
 - A typed close date wins over the stage rule when it differs from the stored one, like the typed probability in concern 4.
+
+## Review against `docs/REVIEW.md` (14.12.2026)
+
+Found in the review of the `mvp` branch against `main`:
+
+1. **Important:** changing an open deal's stage to another open stage in the form gave a deal with no close date a made-up one a month ahead, and the server saved it. The board leaves the date empty, so the form and the board applied the rules differently (spec section 3).
+2. A close date typed when creating a deal in Won or Lost was silently replaced by today.
+3. Security: websites with any scheme containing `://` (such as `javascript://`) were stored and rendered as links. React 19 blocks `javascript:` links, so it couldn't be exploited, but the server didn't check.
+4. The typed-close-date rule above wasn't in `docs/spec.md`.
+5. Clicking beside a slide-over form closed it and threw away what was typed. The spec only names Cancel and Esc.
+6. The build was committed as one `Build: the MVP` commit, not one commit per phase as the plan asks.
+
+What was done:
+
+1. Fixed: the form keeps the stored close date (or none) between open stages. Vitest covers both cases.
+2. Fixed: a new deal in Won or Lost keeps a typed close date and gets today only when none is given. pytest covers it.
+3. Fixed: the server refuses websites that aren't http or https, with a message under the field. pytest covers it.
+4. Fixed: `docs/spec.md` concerns 3 and 4 and rule 3 now state the close-date rules.
+5. Fixed: only Cancel, Close and Esc close a slide-over form.
+6. Kept as it is: splitting the commit would mean rewriting history. Later work commits per piece of work.
+
+After the fixes, `npm test` passes: 146 pytest, 39 Vitest and 37 Playwright tests.
+
+## Second review against `docs/REVIEW.md` (14.12.2026)
+
+Found in the second review of the `mvp` branch against `main`, including the uncommitted fixes above:
+
+1. **Important:** in the deal form, changing a field and changing it back didn't bring back the stored value, so saving changed the deal anyway. Switching the organization away and back cleared the main contact without the warning concern 6 asks for. Switching the stage away and back replaced a hand-set probability with the stage's usual one, although the stage didn't change. Found while fixing it: the same happened to a won or lost deal's close date, which became today.
+2. The delete dialogs stayed on "Checking what's linked…" for good, with the delete button turned off and no message, when the delete preview couldn't be loaded.
+3. Nit: the 500-character limit on a website was checked before `https://` was added, so 508 characters could be stored.
+
+What was done:
+
+1. Fixed: going back to the stage the deal form opened with brings back its stored probability and close date. A main contact cleared by a change of organization comes back when the organization fits them again, unless "No main contact" was chosen by hand. Vitest covers each case.
+2. Fixed: the delete dialogs say when they couldn't check what's linked, and deleting stays off. Vitest covers it.
+3. Fixed: the website limit is checked again after `https://` is added. pytest covers it.
+
+After the fixes, `npm test` passes: 147 pytest, 46 Vitest and 37 Playwright tests.
+
+## Third review against `docs/REVIEW.md` (14.12.2026)
+
+Found in the third review of the `mvp` branch against `main`, including the uncommitted fixes above:
+
+1. **Important:** dragging a card to Won sometimes crashed the Pipeline page with "Maximum update depth exceeded" (2 of 5 runs of `pipeline.spec.ts`), so `npm test` failed although this file said it passed. At 1280 px the board is wider than its scroll area, and dnd-kit scrolls it sideways whenever the pointer is in the right fifth of the board, which covers all of Won. The scroll left the pointer between Won and Lost, where the collision check guessed from overlap and moved the card back and forth between the two columns on every render.
+2. **Important:** a Won or Lost deal could be saved with no close date, in the form or through `PUT /api/deals/{id}`. The dashboard skips such a deal, so it dropped out of won revenue, the win rate and the charts.
+3. `docs/spec.md` was changed during the reviews, although `docs/plan.md` lists it as not changed: concerns 3 and 4 and rule 3 now say a typed close date wins, and a deal created in Won or Lost keeps a typed date. These are product decisions for the spec's owner to confirm.
+4. Nit: in the deal form, changing the organization cleared every field error and the message at the top, not just the organization's.
+5. Nit: a main contact picked in the deal form and then cleared by a change of organization disappeared without the warning, which only named the stored contact.
+
+What was done:
+
+1. Fixed: a card changes column only when the pointer is inside that column (the whole column now counts, header included), and not again until the layout has settled. Between columns it stays where it was. The board scrolls sideways only when the pointer is within 5% of its edge. A new Playwright test holds a card in the gap between Won and Lost: it failed 5 of 5 runs before the fix and passes after it. The Won drag passed 20 of 20 repeated runs.
+2. Fixed: the server refuses a Won or Lost deal with no close date ("Enter the date the deal was won or lost.", nothing of the save is kept), and the form checks it before saving. An open deal with no date that is won still gets today. `docs/spec.md` section 2 and concern 4 say so. pytest and Vitest cover it.
+3. Recorded here for the spec's owner to confirm. The code follows the spec as it now stands.
+4. Fixed: changing the organization clears only the organization and main contact errors. Vitest covers it.
+5. Fixed: the warning names whichever contact the change of organization clears. Vitest covers it.
+
+Found while fixing, not changed:
+
+- `playwright.config.ts` sets a 1440x900 viewport, but the `Desktop Chrome` device preset in the project overrides it with 1280x720, so the end-to-end tests run at 1280 px.
+- At 1280 px the pipeline board (six columns of at least 170 px, as in the mockup) doesn't fit and scrolls sideways. Spec section 4 says the layout is built for 1280 to 1920 px and only scrolls sideways below 1280.
+
+After the fixes, `npm test` passes: 150 pytest, 49 Vitest and 38 Playwright tests. The pipeline tests then passed 5 runs in a row (50 of 50).

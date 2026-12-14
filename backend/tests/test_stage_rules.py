@@ -63,6 +63,31 @@ def test_close_date_can_be_edited_after_winning(client, make, how):
     assert edited["close_date"] == "2026-12-01"
 
 
+@pytest.mark.parametrize("stage", ["Won", "Lost"])
+def test_a_won_or_lost_deal_needs_a_close_date(client, make, stage):
+    deal, contact = make.deal_with_contact(stage="Negotiation", close_date="2027-03-01")
+    response = client.put(f"/api/deals/{deal['id']}", json={**deal, "stage": stage, "close_date": None})
+    assert response.status_code == 422
+    assert response.json()["errors"]["close_date"] == "Enter the date the deal was won or lost."
+    # Nothing of the refused save is kept: no stage change, no entry, no new customer.
+    assert client.get(f"/api/deals/{deal['id']}").json()["stage"] == "Negotiation"
+    assert timeline(client, deal) == []
+    assert client.get(f"/api/contacts/{contact['id']}").json()["status"] == "Lead"
+
+    closed = change_stage(client, deal, stage, "move")
+    cleared = client.put(f"/api/deals/{deal['id']}", json={**closed, "close_date": None})
+    assert cleared.status_code == 422
+    assert client.get(f"/api/deals/{deal['id']}").json()["close_date"] == TODAY.isoformat()
+
+
+def test_winning_a_deal_with_no_close_date_in_the_form_gives_today(client, make):
+    deal = make.deal(stage="Negotiation")
+    assert deal["close_date"] is None
+    won = client.put(f"/api/deals/{deal['id']}", json={**deal, "stage": "Won", "close_date": None})
+    assert won.status_code == 200
+    assert won.json()["close_date"] == TODAY.isoformat()
+
+
 @pytest.mark.parametrize("closed", ["Won", "Lost"])
 @both_routes
 def test_reopening_clears_the_close_date_and_takes_the_new_probability(client, make, closed, how):
@@ -126,10 +151,16 @@ def test_moving_within_its_column_keeps_a_hand_set_probability(client, make):
 
 @pytest.mark.parametrize("stage", ["Won", "Lost"])
 def test_a_deal_created_closed_gets_today_and_no_moved_entry(client, make, stage):
-    deal = make.deal(stage=stage, close_date="2027-05-01")
+    deal = make.deal(stage=stage)
     assert deal["close_date"] == TODAY.isoformat()
     assert deal["probability"] == PROBABILITY[stage]
     assert timeline(client, deal) == []
+
+
+@pytest.mark.parametrize("stage", ["Won", "Lost"])
+def test_a_deal_created_closed_keeps_a_typed_close_date(client, make, stage):
+    deal = make.deal(stage=stage, close_date="2026-12-04")
+    assert deal["close_date"] == "2026-12-04"
 
 
 def test_a_deal_created_in_won_promotes_its_contact(client, make):

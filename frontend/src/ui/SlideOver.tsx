@@ -49,7 +49,8 @@ export function SlideOver({ title, onClose, onSubmit, saving, submitLabel = "Sav
   }
 
   return (
-    <div className={styles.backdrop} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    // Only Cancel, Close and Esc close the form, so a stray click beside it never loses what was typed.
+    <div className={styles.backdrop}>
       <form
         ref={panelRef}
         className={styles.panel}

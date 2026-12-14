@@ -23,6 +23,7 @@ STAGES = ["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
 OPEN_STAGES = ["New", "Qualified", "Proposal", "Negotiation"]
 CLOSED_STAGES = ["Won", "Lost"]
 PROBABILITY = {"New": 10, "Qualified": 20, "Proposal": 40, "Negotiation": 60, "Won": 100, "Lost": 0}
+CLOSE_DATE_REQUIRED = "Enter the date the deal was won or lost."
 
 
 def is_open(stage: str) -> bool:
@@ -47,7 +48,8 @@ def apply_stage_change(conn: Connection, deal_id: int | None, before: dict[str, 
     `before` is the stored deal, or None when the deal is being created. `after` holds the
     submitted values: stage, probability (None for "not given"), close_date and contact_id.
     A probability or close date that differs from the stored one was changed by hand in this
-    save, and the typed value wins over the rule.
+    save, and the typed value wins over the rule. A new deal keeps any close date it is given,
+    and one created in Won or Lost without a date gets today.
     """
     values = dict(after)
     stage = values["stage"]
@@ -56,7 +58,7 @@ def apply_stage_change(conn: Connection, deal_id: int | None, before: dict[str, 
     if before is None:
         if values.get("probability") is None:
             values["probability"] = PROBABILITY[stage]
-        if not is_open(stage):
+        if not is_open(stage) and values.get("close_date") is None:
             values["close_date"] = today
         if stage == "Won":
             _make_customer(conn, values.get("contact_id"))
@@ -205,6 +207,9 @@ def update_deal(deal_id: int, body: DealIn):
         before = get_deal(conn, deal_id)
         contact_id = _check_links(conn, body, before)
         values = apply_stage_change(conn, deal_id, before, {**body.model_dump(), "contact_id": contact_id})
+        # A won or lost deal keeps its close date, or the dashboard couldn't count it (spec section 2).
+        if not is_open(values["stage"]) and values["close_date"] is None:
+            raise FieldErrors({"close_date": CLOSE_DATE_REQUIRED})
         if values["stage"] != before["stage"]:
             values["position"] = bottom_position(conn, values["stage"])
         conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))

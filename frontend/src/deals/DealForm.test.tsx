@@ -116,6 +116,30 @@ test("a warning before a main contact is cleared", async () => {
   expect(screen.queryByText(/saving will clear the main contact/)).not.toBeInTheDocument();
 });
 
+test("a warning when a contact picked in the form is cleared by a change of organization", async () => {
+  setup();
+  await waitForOrganizations();
+  await userEvent.selectOptions(screen.getByLabelText("Organization"), "Acme");
+  await userEvent.selectOptions(screen.getByLabelText("Main contact", { exact: false }), "Bob Acme");
+  await userEvent.selectOptions(screen.getByLabelText("Organization"), "Northwind");
+  expect(screen.getByText("Bob Acme isn't at Northwind, so saving will clear the main contact.")).toBeInTheDocument();
+  await userEvent.selectOptions(screen.getByLabelText("Organization"), "Acme");
+  expect(screen.queryByText(/saving will clear the main contact/)).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Main contact", { exact: false })).toHaveValue("11");
+});
+
+test("choosing an organization clears only its own error", async () => {
+  setup();
+  await waitForOrganizations();
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(screen.getByText("Choose an organization.")).toBeInTheDocument();
+  await userEvent.selectOptions(screen.getByLabelText("Organization"), "Acme");
+  expect(screen.queryByText("Choose an organization.")).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Name").closest("div")).toHaveTextContent("Required.");
+  expect(screen.getByLabelText("Value (€)").closest("div")).toHaveTextContent("Required.");
+  expect(screen.getByRole("alert")).toHaveTextContent("Check the highlighted fields.");
+});
+
 test("the stage is preset from the board, with its probability", async () => {
   const { calls } = setup({ defaults: { stage: "Negotiation" } }, { "POST /api/deals": () => ({ status: 201, body: deal }) });
   await waitForOrganizations();
@@ -145,6 +169,77 @@ test("changing the stage brings its probability unless one was typed", async () 
   await userEvent.type(probability, "75");
   await userEvent.selectOptions(screen.getByLabelText("Stage"), "Proposal");
   expect(probability).toHaveValue(75);
+});
+
+test("moving between open stages keeps a missing close date missing", async () => {
+  setup({ deal: { ...deal, close_date: null } });
+  await waitForOrganizations();
+  await userEvent.selectOptions(screen.getByLabelText("Stage"), "Negotiation");
+  expect(screen.getByLabelText("Expected close date", { exact: false })).toHaveValue("");
+});
+
+test("moving between open stages keeps the stored close date", async () => {
+  setup({ deal });
+  await waitForOrganizations();
+  await userEvent.selectOptions(screen.getByLabelText("Stage"), "Negotiation");
+  expect(screen.getByLabelText("Expected close date", { exact: false })).toHaveValue("01.02.2027");
+});
+
+test("switching the organization away and back keeps the main contact", async () => {
+  const { calls } = setup({ deal }, { "PUT /api/deals/5": () => ({ status: 200, body: deal }) });
+  await waitFor(() => expect(options("Main contact")).toContain("Ada Acme"));
+  await userEvent.selectOptions(screen.getByLabelText("Organization"), "Northwind");
+  expect(screen.getByLabelText("Main contact", { exact: false })).toHaveValue("");
+  await userEvent.selectOptions(screen.getByLabelText("Organization"), "Acme");
+  expect(screen.getByLabelText("Main contact", { exact: false })).toHaveValue("10");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(calls.find((c) => c.method === "PUT")).toBeDefined());
+  expect(calls.find((c) => c.method === "PUT")?.body).toMatchObject({ organization_id: 1, contact_id: 10 });
+});
+
+test("a main contact who moved organization comes back with the deal's own organization", async () => {
+  // Solo Person is the deal's main contact but has since left Acme; the deal keeps them while it stays with Acme.
+  setup({ deal: { ...deal, contact_id: 30, contact_name: "Solo Person" } });
+  await waitFor(() => expect(options("Main contact")).toContain("Solo Person"));
+  await userEvent.selectOptions(screen.getByLabelText("Organization"), "Northwind");
+  expect(screen.getByLabelText("Main contact", { exact: false })).toHaveValue("");
+  await userEvent.selectOptions(screen.getByLabelText("Organization"), "Acme");
+  expect(screen.getByLabelText("Main contact", { exact: false })).toHaveValue("30");
+});
+
+test("a main contact chosen as none stays none after switching the organization", async () => {
+  setup({ deal });
+  await waitFor(() => expect(options("Main contact")).toContain("Ada Acme"));
+  await userEvent.selectOptions(screen.getByLabelText("Main contact", { exact: false }), "No main contact");
+  await userEvent.selectOptions(screen.getByLabelText("Organization"), "Northwind");
+  await userEvent.selectOptions(screen.getByLabelText("Organization"), "Acme");
+  expect(screen.getByLabelText("Main contact", { exact: false })).toHaveValue("");
+});
+
+test("switching the stage away and back keeps a hand-set probability", async () => {
+  setup({ deal: { ...deal, probability: 35 } });
+  await waitForOrganizations();
+  await userEvent.selectOptions(screen.getByLabelText("Stage"), "Negotiation");
+  expect(screen.getByLabelText("Probability (%)")).toHaveValue(60);
+  await userEvent.selectOptions(screen.getByLabelText("Stage"), "Proposal");
+  expect(screen.getByLabelText("Probability (%)")).toHaveValue(35);
+});
+
+test("switching a won deal's stage away and back keeps its close date", async () => {
+  setup({ deal: { ...deal, stage: "Won", probability: 100, close_date: "2026-11-03" } });
+  await waitForOrganizations();
+  await userEvent.selectOptions(screen.getByLabelText("Stage"), "Lost");
+  await userEvent.selectOptions(screen.getByLabelText("Stage"), "Won");
+  expect(screen.getByLabelText("Close date", { exact: false })).toHaveValue("03.11.2026");
+});
+
+test("a won deal can't be saved without a close date", async () => {
+  const { calls } = setup({ deal: { ...deal, stage: "Won", probability: 100, close_date: "2026-11-03" } });
+  await waitForOrganizations();
+  await userEvent.clear(screen.getByLabelText("Close date", { exact: false }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText("Enter the date the deal was won or lost.")).toBeInTheDocument();
+  expect(calls.filter((c) => c.method === "PUT")).toEqual([]);
 });
 
 test("winning in the form sets today as the close date", async () => {

@@ -11,12 +11,13 @@ import styles from "./Pipeline.module.css";
 type Props = { stage: Stage; deals: Deal[]; onAdd: (stage: Stage) => void };
 
 export function Column({ stage, deals, onAdd }: Props) {
+  // The whole column is the drop target, header included, so the pointer anywhere in it counts.
   const { setNodeRef, isOver } = useDroppable({ id: `column:${stage}`, data: { stage } });
   const sums = columnTotals(deals);
   const headingId = `column-${stage}`;
 
   return (
-    <section className={`${styles.column} ${styles[`col${stage}`]} ${isOver ? styles.over : ""}`} aria-labelledby={headingId} data-stage={stage}>
+    <section ref={setNodeRef} className={`${styles.column} ${styles[`col${stage}`]} ${isOver ? styles.over : ""}`} aria-labelledby={headingId} data-stage={stage}>
       <header className={styles.columnHead}>
         <div className={styles.columnRow}>
           <h2 id={headingId} className={styles.columnName}>
@@ -34,7 +35,7 @@ export function Column({ stage, deals, onAdd }: Props) {
         </div>
       </header>
       <SortableContext id={stage} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
-        <div ref={setNodeRef} className={styles.cards} data-testid="column-cards">
+        <div className={styles.cards} data-testid="column-cards">
           {deals.map((deal) => (
             <DealCard key={deal.id} deal={deal} />
           ))}

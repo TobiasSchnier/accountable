@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
 from pydantic import (
     BaseModel,
@@ -12,6 +13,7 @@ from pydantic import (
     StringConstraints,
     field_validator,
 )
+from pydantic_core import PydanticCustomError
 
 Stage = Literal["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]
 Status = Literal["Lead", "Qualified", "Customer"]
@@ -55,17 +57,28 @@ class Input(BaseModel):
 # Organizations
 
 
+WEBSITE_MAX_LENGTH = 500
+
+
 class OrganizationIn(Input):
     name: Name
-    website: optional_text(500) = None
+    website: optional_text(WEBSITE_MAX_LENGTH) = None
     industry: OptionalShortText = None
     notes: OptionalText = None
 
     @field_validator("website")
     @classmethod
     def add_scheme(cls, value: str | None) -> str | None:
-        if value and "://" not in value:
-            return f"https://{value}"
+        """Adds https:// when no scheme is typed, and allows only http and https, since it's shown as a link."""
+        if not value:
+            return value
+        if "://" not in value:
+            value = f"https://{value}"
+        if urlsplit(value).scheme.lower() not in ("http", "https"):
+            raise PydanticCustomError("url_scheme", "Enter a web address starting with http:// or https://.")
+        # Checked again here, since the added https:// counts too.
+        if len(value) > WEBSITE_MAX_LENGTH:
+            raise PydanticCustomError("url_too_long", f"Use {WEBSITE_MAX_LENGTH} characters or fewer.")
         return value
 
 

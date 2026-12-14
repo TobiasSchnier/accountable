@@ -106,6 +106,28 @@ test("dropping in Lost sets today's date", async ({ page }) => {
   await expect(column(page, "Lost").locator("[data-deal-id]", { hasText: deal.name })).toContainText(todayText());
 });
 
+test("a card held in the gap between two columns stays where it was, and the board doesn't scroll", async ({ page }) => {
+  const { deal } = await makeDeal(page, "Negotiation");
+  await page.goto("/pipeline");
+  await card(page, deal.name).scrollIntoViewIfNeeded();
+  const scrollLeft = () => page.locator("section[data-stage]").first().evaluate((el) => el.closest("[class*=boardScroll]")!.scrollLeft);
+  const from = (await card(page, deal.name).boundingBox())!;
+  const won = (await column(page, "Won").getByTestId("column-cards").boundingBox())!;
+  const lost = (await column(page, "Lost").boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2 + 4, from.y + from.height / 2 + 4, { steps: 4 });
+  await page.mouse.move(won.x + won.width / 2, won.y + 4, { steps: 20 });
+  await expect(column(page, "Won").getByTestId("drop-slot")).toBeVisible();
+  // The gap between Won and Lost, where the card used to flip between them until the page crashed.
+  const gap = won.x + won.width + (lost.x - won.x - won.width) / 2;
+  await page.mouse.move(gap, won.y + 4, { steps: 6 });
+  await page.waitForTimeout(300);
+  await page.mouse.up();
+  await expect(column(page, "Won").locator("[data-deal-id]", { hasText: deal.name })).toContainText(todayText());
+  expect(await scrollLeft()).toBe(0);
+});
+
 test("a deal added in a column starts at that stage, at the bottom", async ({ page }) => {
   const name = uniqueName("Added in Proposal");
   await page.goto("/pipeline");

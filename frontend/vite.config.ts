@@ -16,6 +16,8 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test-setup.ts"],
+    // A stray .only would quietly skip the rest, so it fails the run instead.
+    allowOnly: false,
     css: { modules: { classNameStrategy: "non-scoped" } },
   },
 });

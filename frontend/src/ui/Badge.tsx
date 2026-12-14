@@ -1,8 +1,8 @@
 import type { Stage, Status } from "../rules";
 import styles from "./Badge.module.css";
 
-export function StageBadge({ stage }: { stage: Stage }) {
-  return <span className={`${styles.badge} ${styles[`stage${stage}`]}`}>{stage}</span>;
+export function StageBadge({ stage, small = false }: { stage: Stage; small?: boolean }) {
+  return <span className={`${styles.badge} ${styles[`stage${stage}`]}${small ? ` ${styles.small}` : ""}`}>{stage}</span>;
 }
 
 export function StatusBadge({ status }: { status: Status }) {

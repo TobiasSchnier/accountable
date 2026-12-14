@@ -1,8 +1,9 @@
 .page {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 76px);
+  height: calc(100vh - 56px);
   min-height: 560px;
+  margin-bottom: -20px;
 }
 
 .page > header {

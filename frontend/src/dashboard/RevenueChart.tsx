@@ -32,7 +32,7 @@ export function RevenueChart({ months }: { months: MonthFigures[] }) {
       </div>
       <p className="sr-only">{summary}</p>
       <div aria-hidden data-testid="revenue-chart">
-        <AreaChart responsive accessibilityLayer={false} tabIndex={-1} style={{ width: "100%", height: 210 }} data={months} margin={{ top: 8, right: 16, bottom: 0, left: 4 }}>
+        <AreaChart responsive accessibilityLayer={false} tabIndex={-1} style={{ width: "100%", height: 214 }} data={months} margin={{ top: 8, right: 20, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="revenueFill" x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor="#06D6A0" stopOpacity={0.28} />
@@ -40,8 +40,8 @@ export function RevenueChart({ months }: { months: MonthFigures[] }) {
             </linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke="#E3EAEC" />
-          <XAxis dataKey="month" tickFormatter={formatMonth} tick={AXIS} tickLine={false} axisLine={false} interval={0} padding={{ left: 8, right: 8 }} />
-          <YAxis tickFormatter={formatAmountShort} tick={AXIS} tickLine={false} axisLine={false} width={56} tickCount={5} />
+          <XAxis dataKey="month" tickFormatter={formatMonth} tick={AXIS} tickLine={false} axisLine={false} interval={0} padding={{ left: 0, right: 0 }} />
+          <YAxis tickFormatter={formatAmountShort} tick={AXIS} tickLine={false} axisLine={false} width={52} tickCount={5} />
           <Tooltip
             cursor={{ stroke: "#B9C8CD", strokeDasharray: "3 3" }}
             content={({ active, payload }) => {
@@ -51,7 +51,7 @@ export function RevenueChart({ months }: { months: MonthFigures[] }) {
               ) : null;
             }}
           />
-          <Area type="linear" dataKey="revenue" stroke="#06D6A0" strokeWidth={2.5} fill="url(#revenueFill)" activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
+          <Area type="linear" dataKey="revenue" stroke="#06D6A0" strokeWidth={3} fill="url(#revenueFill)" activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
         </AreaChart>
       </div>
     </Panel>

@@ -7,7 +7,8 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
   workers: 1,
-  forbidOnly: !!process.env.CI,
+  // A stray test.only would quietly skip the rest, so it fails the run instead.
+  forbidOnly: true,
   retries: 0,
   reporter: [["list"]],
   timeout: 30_000,

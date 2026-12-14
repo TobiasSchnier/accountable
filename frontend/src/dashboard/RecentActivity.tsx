@@ -20,10 +20,10 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
                 {entry.type === "stage_change" && entry.from_stage && entry.to_stage ? (
                   <span className={styles.evStage}>
                     <span className="sr-only">Moved from </span>
-                    <StageBadge stage={entry.from_stage} />
+                    <StageBadge stage={entry.from_stage} small />
                     <span aria-hidden>→</span>
                     <span className="sr-only"> to </span>
-                    <StageBadge stage={entry.to_stage} />
+                    <StageBadge stage={entry.to_stage} small />
                   </span>
                 ) : (
                   entry.description

@@ -14,7 +14,7 @@ Then, in this folder:
 | `npm install` | Once, after cloning |
 | `npm run dev` | Starts the app. Open http://localhost:5173 |
 | `npm run seed` | Resets the data to the sample data. If the app is running, refresh the browser afterwards |
-| `npm test` | Runs every test: Vitest, pytest and Playwright (with your installed Google Chrome) |
+| `npm test` | Runs every suite even if one fails (typecheck, Vitest, pytest, Playwright in your installed Google Chrome), prints a PASS/FAIL summary and fails if any suite failed |
 
 The data lives in `data/accountable.db`. The tests use databases of their own, so they never touch it.
 
@@ -33,6 +33,8 @@ The data lives in `data/accountable.db`. The tests use databases of their own, s
 - Phase 7 pipeline: six tinted columns with count, value and expected revenue, board totals beside "New deal", cards to the mockup with the main contact, late cards in pale Raspberry. dnd-kit drags between and within columns with a grey placeholder, a 5 px activation distance so a click opens the deal, and keyboard moves (Space to pick up, arrows, Space to drop; Enter opens). Drops show at once through `moveCard.ts`, save in the background, and roll back with an error toast if saving fails. "Add deal" in each column.
 - Phase 8 dashboard: the strip of four figures with their visuals, revenue won line chart, funnel (a stage opens the Pipeline), deals won and lost bars, open pipeline by stage, the follow-ups rail with mark done, and the 10 most recent entries. Each chart has a text summary for screen readers and values on hover. End-to-end tests for the dashboard, the extended smoke test (sample data, back and refresh on every address, fonts) and the reset.
 - Phase 9 finish and check: the MVP is complete. What was checked is below.
+- `npm test` now runs every suite through `scripts/test.mjs` and fails if any fails; stray `.only` markers fail the run. Documented in `AGENTS.md`.
+- Second pass against the mockup (Playwright, 1440x900, panel boxes measured in both): KPI figures 30 px at normal line height, panel headings 20 px tall, follow-up tick 18 px so titles fit on one line, slimmer stage badges in Recent activity, revenue line 3 px wide with the mockup's plot margins, won/lost chart 198 px tall, and the pipeline board 100vh - 132px tall like the mockup. Panels now line up within 4 px.
 
 ## Checked in phase 9 (14.12.2026)
 

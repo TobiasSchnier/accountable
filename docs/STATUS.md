@@ -6,17 +6,17 @@ You need these installed first:
 
 - [Node.js](https://nodejs.org) 24 or later
 - [uv](https://docs.astral.sh/uv/getting-started/installation/), which brings its own Python
-- [gitleaks](https://github.com/gitleaks/gitleaks#installing), for `npm run check` only (`brew install gitleaks` on a Mac, `winget install -e --id Gitleaks.Gitleaks` on Windows)
+- [gitleaks](https://github.com/gitleaks/gitleaks#installing), for `npm run check` and the pre-commit hook (`brew install gitleaks` on a Mac, `winget install -e --id Gitleaks.Gitleaks` on Windows)
 
 Then, in this folder:
 
 | Command | What it does |
 |---|---|
-| `npm install` | Once, after cloning |
+| `npm install` | Once, after cloning. It also installs the pre-commit hook |
 | `npm run dev` | Starts the app. Open http://localhost:5173 |
 | `npm run seed` | Resets the data to the sample data. If the app is running, refresh the browser afterwards |
 | `npm test` | Runs every suite even if one fails (typecheck, Vitest, pytest, Playwright in your installed Google Chrome), prints a PASS/FAIL summary and fails if any suite failed |
-| `npm run check` | Runs every check: formatting, lint, complexity, types, secrets , then `npm test` with 80% unit coverage. Do this before calling work done |
+| `npm run check` | Runs every check: formatting, lint, complexity, types, secrets, then `npm test` with 80% unit coverage. Do this before calling work done |
 | `npm run check:quick` | The same without the end-to-end tests |
 | `npm run format` | Fixes the formatting of the frontend and the backend |
 
@@ -130,3 +130,9 @@ After the fixes, `npm test` passes: 150 pytest, 49 Vitest and 38 Playwright test
 - Known, not changed: a `Menu` placed inside a slide-over would now close both on Esc, since the slide-over listens on the whole document first. No menu sits in a form today.
 
 `npm run check` passes: 11 of 11 steps, 328 Vitest, 150 pytest and 38 Playwright tests.
+
+## Harness: hooks (16.12.2026)
+
+- Pre-commit hook (lefthook, `lefthook.yml`, installed by `npm install` through the `prepare` script): formats the staged files with Prettier and ruff format and stages the result, then runs ESLint and ruff check on the staged files, tsc or ty when frontend or backend files are staged, and gitleaks on the staged changes. No tests, so it takes about a second. `git commit --no-verify` skips it.
+- Coding agent, in `.claude/settings.json`: a Stop hook (`.claude/hooks/stop-check.mjs`) runs `npm run check:quick` at the end of each turn (about 15 seconds) and on a failure sends the failing steps back once. When the agent stops again, it lets it stop, so it can't loop. A PreToolUse hook (`.claude/hooks/protect-env.mjs`) stops the agent's file tools from writing any file named `.env`, and blocks any shell command that names one, since a command can write a file in too many ways to tell.
+- Tested: commits with lint, type and format errors and with a made-up GitHub token were refused, with the staged files formatted and an unstaged change kept; clean staged files passed all seven jobs. The Stop hook was given a clean tree (passes), planted errors (blocks, naming the five failing steps) and a repeat stop (lets go at once). The `.env` hook refused a real Write and real shell commands, and gave the expected answer for 11 made-up tool calls.

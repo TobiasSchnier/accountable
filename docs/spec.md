@@ -300,6 +300,7 @@ Styling uses CSS modules with the brand tokens as CSS variables.
   - `npm run seed` deletes the database and fills it with new sample data. If the app is running, refresh the browser afterwards.
   - `npm test` runs every suite in turn, even after one fails (the frontend typecheck, Vitest, pytest and Playwright), prints a PASS/FAIL summary and fails if any suite failed. `npm run test:unit`, `npm run test:api` and `npm run test:e2e` run one suite.
   - `npm run check` runs every check in turn, even after one fails, prints a PASS/FAIL summary and fails if any failed: Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend and the end-to-end tests, ruff format and ruff check for the backend, a cyclomatic complexity of at most 15 per function (ESLint's `complexity`, ruff's C901), tsc and ty for types, gitleaks over the files (allowing only the git-ignored `.env`) and over the history of every branch, then the suites of `npm test`. Vitest and pytest each fail below 80% coverage of lines, statements, functions and branches. `npm run check:quick` leaves out the end-to-end tests. `npm run format` fixes the formatting with Prettier and ruff format.
+  - A pre-commit hook (lefthook, installed by `npm install`) formats the staged files, then runs lint, types and gitleaks on them, without the tests.
 
 ### API
 

@@ -20,6 +20,8 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 Run `npm run check` from the repo root before calling any work done, and fix failures until it passes. It runs Prettier, ESLint, ruff format, ruff check, tsc, ty and gitleaks, then `npm test` with at least 80% unit test coverage, and ends with a PASS/FAIL summary. `npm run check:quick` runs the same without the end-to-end tests, for quick feedback. `npm run format` fixes the formatting. Fix what a check finds instead of loosening its settings; if a rule doesn't suit the project, ask first.
 
+Hooks back this up. When you finish a turn, `npm run check:quick` runs and sends any failure back to you once: fix it. Edits to `.env` are blocked, as is any shell command that names it: tell the user what to change there instead. A pre-commit hook formats, lints, typechecks and scans the staged files.
+
 ## Tests
 
 `npm test` runs the test suites alone. It runs every suite in turn, even after one fails: the frontend typecheck, Vitest unit tests, pytest API tests and Playwright end-to-end tests (in installed Google Chrome). It ends with a PASS/FAIL summary and exits non-zero if any suite failed. Fix failures until it passes. Run one suite with `npm run test:unit`, `npm run test:api` or `npm run test:e2e`.

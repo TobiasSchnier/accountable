@@ -24,7 +24,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ["e2e/**/*.ts", "scripts/**/*.mjs", "*.{ts,mjs}", "frontend/*.ts"],
+    files: ["e2e/**/*.ts", "scripts/**/*.mjs", ".claude/hooks/*.mjs", "*.{ts,mjs}", "frontend/*.ts"],
     languageOptions: { globals: globals.node },
   },
   {

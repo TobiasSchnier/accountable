@@ -5,5 +5,5 @@ community_contributions/
 docs/
 package-lock.json
 # Written by the coding agent's own tools
-.claude/
+.claude/*.json
 .mcp.json

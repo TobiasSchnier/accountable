@@ -20,7 +20,15 @@ export type OrganizationListItem = Organization & {
 
 export type OrganizationDetail = Organization & {
   contacts: { id: number; name: string; job_title: string | null; status: Status }[];
-  deals: { id: number; name: string; stage: Stage; value: number; probability: number; close_date: string | null; is_late: boolean }[];
+  deals: {
+    id: number;
+    name: string;
+    stage: Stage;
+    value: number;
+    probability: number;
+    close_date: string | null;
+    is_late: boolean;
+  }[];
 };
 
 export type OrganizationInput = {
@@ -37,7 +45,10 @@ export function useOrganizations() {
 }
 
 export function useOrganization(id: number) {
-  return useQuery({ queryKey: ["organizations", id], queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`) });
+  return useQuery({
+    queryKey: ["organizations", id],
+    queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`),
+  });
 }
 
 export function useIndustries() {

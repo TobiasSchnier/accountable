@@ -33,13 +33,15 @@ export function DeleteOrganization({ organization, onCancel, onDeleted }: Props)
         <>
           {counts.contacts > 0 ? (
             <p>
-              {counts.contacts === 1 ? "Its 1 contact" : `Its ${counts.contacts} contacts`} will be kept without an organization.
+              {counts.contacts === 1 ? "Its 1 contact" : `Its ${counts.contacts} contacts`} will be kept without an
+              organization.
             </p>
           ) : null}
           {counts.deals > 0 ? (
             <p>
               Its {plural(counts.deals, "deal")}
-              {counts.activities > 0 ? ` and their ${plural(counts.activities, "activity", "activities")}` : ""} will be deleted.
+              {counts.activities > 0 ? ` and their ${plural(counts.activities, "activity", "activities")}` : ""} will be
+              deleted.
             </p>
           ) : null}
           {counts.contacts === 0 && counts.deals === 0 ? <p>This can't be undone.</p> : null}

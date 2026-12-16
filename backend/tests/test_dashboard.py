@@ -89,7 +89,12 @@ def test_funnel_counts_each_deal_at_its_stage_and_before_and_leaves_out_lost(fig
     funnel = {f["stage"]: f for f in figures["funnel"]}
     assert list(funnel) == ["New", "Qualified", "Proposal", "Negotiation", "Won"]
     won_value = 5_000 + 7_000 + 11_000 + 99_000
-    assert funnel["Won"] == {"stage": "Won", "count": 4, "value": won_value, "share": round(won_value * 100 / (40_000 + won_value))}
+    assert funnel["Won"] == {
+        "stage": "Won",
+        "count": 4,
+        "value": won_value,
+        "share": round(won_value * 100 / (40_000 + won_value)),
+    }
     assert funnel["Negotiation"]["value"] == 40_000 + won_value
     assert funnel["Proposal"]["value"] == 70_000 + won_value
     assert funnel["Qualified"]["value"] == 90_000 + won_value

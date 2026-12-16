@@ -12,16 +12,23 @@ test("add, find, edit and delete an organization, with reloads", async ({ page }
   await page.getByRole("searchbox", { name: "Search organizations" }).fill(name.toUpperCase());
   await expect(page.locator("table tbody tr")).toHaveCount(1);
   await expect(row(page, name)).toContainText("Retail");
-  await expect(row(page, name).getByRole("link", { name: "northwind.example" })).toHaveAttribute("href", "https://northwind.example");
+  await expect(row(page, name).getByRole("link", { name: "northwind.example" })).toHaveAttribute(
+    "href",
+    "https://northwind.example",
+  );
 
-  await row(page, name).getByRole("button", { name: `Edit ${name}` }).click();
+  await row(page, name)
+    .getByRole("button", { name: `Edit ${name}` })
+    .click();
   await fillForm(page, { Name: `${name} Ltd`, Industry: "Wholesale" });
   await save(page);
   await page.reload();
   await page.getByRole("searchbox").fill(name);
   await expect(row(page, `${name} Ltd`)).toContainText("Wholesale");
 
-  await row(page, name).getByRole("button", { name: `Delete ${name} Ltd` }).click();
+  await row(page, name)
+    .getByRole("button", { name: `Delete ${name} Ltd` })
+    .click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText(`Delete ${name} Ltd?`);
   await expect(dialog).toContainText("This can't be undone.");
@@ -66,13 +73,17 @@ test("the record page shows contacts and deals, and its add buttons fill in the 
 
   await page.getByRole("button", { name: "Add contact" }).click();
   await expect(page.getByRole("dialog").getByLabel("Organization", { exact: false })).toHaveValue(/\d+/);
-  await expect(page.getByRole("dialog").getByLabel("Organization", { exact: false }).locator("option:checked")).toHaveText(org);
+  await expect(
+    page.getByRole("dialog").getByLabel("Organization", { exact: false }).locator("option:checked"),
+  ).toHaveText(org);
   await fillForm(page, { Name: person, "Job title": "Harbour master" });
   await save(page);
   await expect(page.getByRole("link", { name: new RegExp(person) })).toContainText("Harbour master");
 
   await page.getByRole("button", { name: "Add deal" }).click();
-  await expect(page.getByRole("dialog").getByLabel("Organization", { exact: false }).locator("option:checked")).toHaveText(org);
+  await expect(
+    page.getByRole("dialog").getByLabel("Organization", { exact: false }).locator("option:checked"),
+  ).toHaveText(org);
   await fillForm(page, { Name: deal, "Value (€)": "25000", "Main contact": person });
   await save(page);
   await expect(page.getByRole("link", { name: new RegExp(deal) })).toContainText("€25,000");

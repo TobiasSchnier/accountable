@@ -20,6 +20,7 @@ export function Menu({ label, items }: { label: string; items: Item[] }) {
     return () => document.removeEventListener("mousedown", close);
   }, [open]);
 
+  /** On the button and in the menu: Esc closes it and returns to the button, the arrows move between items. */
   function onKeyDown(event: React.KeyboardEvent) {
     const items = [...(ref.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
     const index = items.indexOf(document.activeElement as HTMLElement);
@@ -37,17 +38,18 @@ export function Menu({ label, items }: { label: string; items: Item[] }) {
   }
 
   return (
-    <div className={styles.wrap} ref={ref} onKeyDown={onKeyDown}>
+    <div className={styles.wrap} ref={ref}>
       <IconButton
         label={label}
         icon={MoreHorizontal}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={onKeyDown}
         tooltip="left"
       />
       {open ? (
-        <div className={styles.menu} role="menu" aria-label={label}>
+        <div className={styles.menu} role="menu" aria-label={label} tabIndex={-1} onKeyDown={onKeyDown}>
           {items.map((item) => (
             <button
               key={item.label}

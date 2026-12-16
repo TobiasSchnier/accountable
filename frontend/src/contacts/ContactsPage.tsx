@@ -43,7 +43,12 @@ const columns: ColumnSpec<Contact>[] = [
   { id: "job_title", header: "Job title", value: (c) => c.job_title, searchable: true },
   { id: "email", header: "Email", value: (c) => c.email, searchable: true },
   { id: "phone", header: "Phone", value: (c) => c.phone, searchable: true, mono: true },
-  { id: "status", header: "Status", value: (c) => STATUS_ORDER[c.status], cell: (c) => <StatusBadge status={c.status} /> },
+  {
+    id: "status",
+    header: "Status",
+    value: (c) => STATUS_ORDER[c.status],
+    cell: (c) => <StatusBadge status={c.status} />,
+  },
 ];
 
 export function ContactsPage() {
@@ -56,7 +61,10 @@ export function ContactsPage() {
 
   const counts = useMemo(() => {
     const all = data ?? [];
-    return Object.fromEntries([["All", all.length], ...STATUSES.map((s) => [s, all.filter((c) => c.status === s).length])]);
+    return Object.fromEntries([
+      ["All", all.length],
+      ...STATUSES.map((s) => [s, all.filter((c) => c.status === s).length]),
+    ]);
   }, [data]);
   const rows = useMemo(() => (data ?? []).filter((c) => !status || c.status === status), [data, status]);
 
@@ -88,7 +96,11 @@ export function ContactsPage() {
 
   return (
     <>
-      <PageHeader title="Contacts" subtitle="The people you deal with: leads, qualified contacts and customers" actions={addButton} />
+      <PageHeader
+        title="Contacts"
+        subtitle="The people you deal with: leads, qualified contacts and customers"
+        actions={addButton}
+      />
       {isPending ? (
         <Loading />
       ) : isError ? (
@@ -115,7 +127,9 @@ export function ContactsPage() {
           onClose={() => setEditing(null)}
         />
       ) : null}
-      {deleting ? <DeleteContact contact={deleting} onCancel={() => setDeleting(null)} onDeleted={() => setDeleting(null)} /> : null}
+      {deleting ? (
+        <DeleteContact contact={deleting} onCancel={() => setDeleting(null)} onDeleted={() => setDeleting(null)} />
+      ) : null}
     </>
   );
 }

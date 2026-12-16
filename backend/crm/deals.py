@@ -15,7 +15,7 @@ from backend.crm.schemas import (
     MoveOut,
 )
 from backend.crm.tables import activities, contacts, deals, organizations
-from backend.db import get_engine
+from backend.db import get_engine, insert_row
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -42,7 +42,9 @@ def now() -> datetime:
 # The stage rules (spec section 3, concerns 3 and 4), shared by creating, editing and moving
 
 
-def apply_stage_change(conn: Connection, deal_id: int | None, before: dict[str, Any] | None, after: dict[str, Any]) -> dict[str, Any]:
+def apply_stage_change(
+    conn: Connection, deal_id: int | None, before: dict[str, Any] | None, after: dict[str, Any]
+) -> dict[str, Any]:
     """Returns `after` with the stage rules applied, and records their side effects.
 
     `before` is the stored deal, or None when the deal is being created. `after` holds the
@@ -97,7 +99,11 @@ def apply_stage_change(conn: Connection, deal_id: int | None, before: dict[str, 
 
 def _make_customer(conn: Connection, contact_id: int | None) -> None:
     if contact_id is not None:
-        conn.execute(update(contacts).where(contacts.c.id == contact_id, contacts.c.status != "Customer").values(status="Customer"))
+        conn.execute(
+            update(contacts)
+            .where(contacts.c.id == contact_id, contacts.c.status != "Customer")
+            .values(status="Customer")
+        )
 
 
 # Card positions
@@ -191,7 +197,7 @@ def create_deal(body: DealIn):
         contact_id = _check_links(conn, body, None)
         values = apply_stage_change(conn, None, None, {**body.model_dump(), "contact_id": contact_id})
         values["position"] = bottom_position(conn, values["stage"])
-        deal_id = conn.execute(insert(deals).values(**values)).inserted_primary_key[0]
+        deal_id = insert_row(conn, deals, **values)
         return get_deal(conn, deal_id)
 
 

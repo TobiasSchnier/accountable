@@ -28,7 +28,11 @@ export function OrganizationPage() {
     return (
       <>
         <PageHeader title="Organization" />
-        {error instanceof ApiError && error.status === 404 ? <NotFound what="organization" /> : <LoadError what="organization" />}
+        {error instanceof ApiError && error.status === 404 ? (
+          <NotFound what="organization" />
+        ) : (
+          <LoadError what="organization" />
+        )}
       </>
     );
   }
@@ -116,7 +120,9 @@ export function OrganizationPage() {
         </Stack>
       </RecordLayout>
       {open === "edit" ? <OrganizationForm organization={org} onClose={close} /> : null}
-      {open === "delete" ? <DeleteOrganization organization={org} onCancel={close} onDeleted={() => navigate("/organizations")} /> : null}
+      {open === "delete" ? (
+        <DeleteOrganization organization={org} onCancel={close} onDeleted={() => navigate("/organizations")} />
+      ) : null}
       {open === "contact" ? <ContactForm defaults={{ organization_id: org.id }} onClose={close} /> : null}
       {open === "deal" ? <DealForm defaults={{ organization_id: org.id }} onClose={close} /> : null}
     </>

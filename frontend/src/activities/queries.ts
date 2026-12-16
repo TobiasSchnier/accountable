@@ -34,7 +34,8 @@ function timelineKey({ contactId, dealId }: Target) {
 }
 
 export function useTimeline(target: Target) {
-  const path = target.contactId !== undefined ? `/contacts/${target.contactId}/timeline` : `/deals/${target.dealId}/timeline`;
+  const path =
+    target.contactId !== undefined ? `/contacts/${target.contactId}/timeline` : `/deals/${target.dealId}/timeline`;
   return useQuery({ queryKey: timelineKey(target), queryFn: () => api.get<TimelineEntry[]>(path) });
 }
 
@@ -43,14 +44,19 @@ export function useSaveActivity() {
     mutationFn: ({ id, target, input }: { id?: number; target?: Target; input: ActivityInput }) =>
       id
         ? api.put<TimelineEntry>(`/activities/${id}`, input)
-        : api.post<TimelineEntry>("/activities", { ...input, contact_id: target?.contactId ?? null, deal_id: target?.dealId ?? null }),
+        : api.post<TimelineEntry>("/activities", {
+            ...input,
+            contact_id: target?.contactId ?? null,
+            deal_id: target?.dealId ?? null,
+          }),
     onSuccess: () => refreshAll(),
   });
 }
 
 export function useMarkDone() {
   return useMutation({
-    mutationFn: ({ id, done }: { id: number; done: boolean }) => api.patch<TimelineEntry>(`/activities/${id}`, { done }),
+    mutationFn: ({ id, done }: { id: number; done: boolean }) =>
+      api.patch<TimelineEntry>(`/activities/${id}`, { done }),
     onSuccess: () => refreshAll(),
   });
 }

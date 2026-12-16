@@ -100,7 +100,9 @@ def test_reopening_clears_the_close_date_and_takes_the_new_probability(client, m
 
 def test_reopening_in_the_form_keeps_a_newly_typed_close_date(client, make):
     deal = change_stage(client, make.deal(stage="Negotiation"), "Won", "edit")
-    reopened = client.put(f"/api/deals/{deal['id']}", json={**deal, "stage": "Proposal", "close_date": "2027-02-01"}).json()
+    reopened = client.put(
+        f"/api/deals/{deal['id']}", json={**deal, "stage": "Proposal", "close_date": "2027-02-01"}
+    ).json()
     assert reopened["close_date"] == "2027-02-01"
 
 

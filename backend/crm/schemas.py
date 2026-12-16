@@ -35,19 +35,21 @@ def _blank_to_none(value):
     return value
 
 
+def _trimmed(max_length: int) -> StringConstraints:
+    """Strips surrounding spaces, then allows at most `max_length` characters."""
+    return StringConstraints(strip_whitespace=True, max_length=max_length)
+
+
+BLANK_IS_NONE = BeforeValidator(_blank_to_none)
+WEBSITE_MAX_LENGTH = 500
+
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
-OptionalText = Annotated[str | None, BeforeValidator(_blank_to_none)]
-def optional_text(max_length: int):
-    """Optional text of at most `max_length` characters, where blank means none."""
-    return Annotated[
-        Annotated[str, StringConstraints(strip_whitespace=True, max_length=max_length)] | None,
-        BeforeValidator(_blank_to_none),
-    ]
-
-
-OptionalShortText = optional_text(120)
-OptionalEmail = Annotated[EmailStr | None, BeforeValidator(_blank_to_none)]
-OptionalDate = Annotated[date | None, BeforeValidator(_blank_to_none)]
+OptionalText = Annotated[str | None, BLANK_IS_NONE]
+OptionalShortText = Annotated[Annotated[str, _trimmed(120)] | None, BLANK_IS_NONE]
+OptionalWebsite = Annotated[Annotated[str, _trimmed(WEBSITE_MAX_LENGTH)] | None, BLANK_IS_NONE]
+OptionalPhone = Annotated[Annotated[str, _trimmed(60)] | None, BLANK_IS_NONE]
+OptionalEmail = Annotated[EmailStr | None, BLANK_IS_NONE]
+OptionalDate = Annotated[date | None, BLANK_IS_NONE]
 
 
 class Input(BaseModel):
@@ -57,12 +59,9 @@ class Input(BaseModel):
 # Organizations
 
 
-WEBSITE_MAX_LENGTH = 500
-
-
 class OrganizationIn(Input):
     name: Name
-    website: optional_text(WEBSITE_MAX_LENGTH) = None
+    website: OptionalWebsite = None
     industry: OptionalShortText = None
     notes: OptionalText = None
 
@@ -132,7 +131,7 @@ class OrganizationDeletePreview(BaseModel):
 class ContactIn(Input):
     name: Name
     email: OptionalEmail = None
-    phone: optional_text(60) = None
+    phone: OptionalPhone = None
     job_title: OptionalShortText = None
     organization_id: int | None = None
     status: Status = "Lead"

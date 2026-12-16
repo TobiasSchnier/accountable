@@ -2,10 +2,11 @@
 
 ## Run it
 
-You need two things installed first:
+You need these installed first:
 
 - [Node.js](https://nodejs.org) 24 or later
 - [uv](https://docs.astral.sh/uv/getting-started/installation/), which brings its own Python
+- [gitleaks](https://github.com/gitleaks/gitleaks#installing), for `npm run check` only (`brew install gitleaks` on a Mac, `winget install -e --id Gitleaks.Gitleaks` on Windows)
 
 Then, in this folder:
 
@@ -15,6 +16,9 @@ Then, in this folder:
 | `npm run dev` | Starts the app. Open http://localhost:5173 |
 | `npm run seed` | Resets the data to the sample data. If the app is running, refresh the browser afterwards |
 | `npm test` | Runs every suite even if one fails (typecheck, Vitest, pytest, Playwright in your installed Google Chrome), prints a PASS/FAIL summary and fails if any suite failed |
+| `npm run check` | Runs every check: formatting, lint, complexity, types, secrets , then `npm test` with 80% unit coverage. Do this before calling work done |
+| `npm run check:quick` | The same without the end-to-end tests |
+| `npm run format` | Fixes the formatting of the frontend and the backend |
 
 The data lives in `data/accountable.db`. The tests use databases of their own, so they never touch it.
 
@@ -115,3 +119,14 @@ Found while fixing, not changed:
 - At 1280 px the pipeline board (six columns of at least 170 px, as in the mockup) doesn't fit and scrolls sideways. Spec section 4 says the layout is built for 1280 to 1920 px and only scrolls sideways below 1280.
 
 After the fixes, `npm test` passes: 150 pytest, 49 Vitest and 38 Playwright tests. The pipeline tests then passed 5 runs in a row (50 of 50).
+
+## Harness: `npm run check` (16.12.2026)
+
+- `npm run check` runs Prettier, ESLint (recommended TypeScript, React Hooks and jsx-a11y rules), ruff format, ruff check, a complexity limit of 15 (ESLint `complexity`, ruff C901), tsc, ty, gitleaks over the files and every branch's history (allowing only the git-ignored `.env`, in `.gitleaks.toml`), then `npm test`. Vitest and pytest fail below 80% coverage. `npm run check:quick` leaves out Playwright; `npm run format` fixes formatting. Both share `scripts/run-steps.mjs` with `npm test`.
+- ESLint stays on 9, because eslint-plugin-jsx-a11y doesn't support 10 yet. typescript-eslint can't read TypeScript 7 yet, so the root has TypeScript 6 for ESLint's parser, while `frontend/` keeps TypeScript 7 for tsc. Prettier and ruff use 120 characters a line, as the code was written. Prettier leaves out Markdown, the course folders and the agent's own `.claude/` and `.mcp.json`.
+- Fixed what the checks found, without loosening any rule: `DealForm` (complexity 23, main-contact rules now in `deals/mainContact.ts`) and `seed()` (26, same output byte for byte) split into short helpers; the pipeline no longer writes a ref during render; the slide-over and confirm dialog handle Esc, Tab and Ctrl/Cmd+Enter at document level through `ui/modal.ts`, and the menu's keys moved onto its button and menu; inserts return their id through `db.insert_row`; typed text fields in `schemas.py`.
+- Also fixed: the funnel told screen readers "1 deals"; dead code in `format.ts`.
+- Vitest coverage went from 31% to 98.6% of statements (96.1% branches) with 279 new tests; pytest is at 99%.
+- Known, not changed: a `Menu` placed inside a slide-over would now close both on Esc, since the slide-over listens on the whole document first. No menu sits in a form today.
+
+`npm run check` passes: 11 of 11 steps, 328 Vitest, 150 pytest and 38 Playwright tests.

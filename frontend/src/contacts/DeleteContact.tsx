@@ -35,8 +35,8 @@ export function DeleteContact({ contact, onCancel, onDeleted }: Props) {
           ) : null}
           {counts.deals > 0 ? (
             <p>
-              {counts.deals === 1 ? "The 1 deal they lead" : `The ${counts.deals} deals they lead`} will be kept without a main
-              contact, along with the deals' activities.
+              {counts.deals === 1 ? "The 1 deal they lead" : `The ${counts.deals} deals they lead`} will be kept without
+              a main contact, along with the deals' activities.
             </p>
           ) : null}
           {counts.activities === 0 && counts.deals === 0 ? <p>This can't be undone.</p> : null}

@@ -31,7 +31,8 @@ export function DeleteDeal({ deal, onCancel, onDeleted }: Props) {
       {counts ? (
         counts.activities > 0 ? (
           <p>
-            Its {plural(counts.activities, "activity", "activities")}, including follow-ups and stage changes, will be deleted.
+            Its {plural(counts.activities, "activity", "activities")}, including follow-ups and stage changes, will be
+            deleted.
           </p>
         ) : (
           <p>This can't be undone.</p>

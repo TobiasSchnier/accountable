@@ -29,7 +29,9 @@ export function FollowUps({ followUps }: { followUps: Dashboard["follow_ups"] })
       }
     >
       <div className={styles.followUps}>
-        {total === 0 ? <p className="muted">Nothing to follow up. Follow-ups you log on contacts and deals show here.</p> : null}
+        {total === 0 ? (
+          <p className="muted">Nothing to follow up. Follow-ups you log on contacts and deals show here.</p>
+        ) : null}
         {GROUPS.map(({ key, label }) =>
           followUps[key].length > 0 ? (
             <section key={key} aria-label={label} data-group={key}>

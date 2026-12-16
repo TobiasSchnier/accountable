@@ -50,11 +50,18 @@ export function ContactForm({ contact, defaults, onClose, onSaved }: Props) {
       error={form.formError}
     >
       <Field label="Name" error={errors.name}>
-        {(p) => <input {...p} className={inputClass} value={values.name} onChange={(e) => set("name", e.target.value)} />}
+        {(p) => (
+          <input {...p} className={inputClass} value={values.name} onChange={(e) => set("name", e.target.value)} />
+        )}
       </Field>
       <Field label="Status" error={errors.status}>
         {(p) => (
-          <select {...p} className={inputClass} value={values.status} onChange={(e) => set("status", e.target.value as Status)}>
+          <select
+            {...p}
+            className={inputClass}
+            value={values.status}
+            onChange={(e) => set("status", e.target.value as Status)}
+          >
             {STATUSES.map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -83,13 +90,36 @@ export function ContactForm({ contact, defaults, onClose, onSaved }: Props) {
         )}
       </Field>
       <Field label="Job title" optional error={errors.job_title}>
-        {(p) => <input {...p} className={inputClass} value={values.job_title} onChange={(e) => set("job_title", e.target.value)} />}
+        {(p) => (
+          <input
+            {...p}
+            className={inputClass}
+            value={values.job_title}
+            onChange={(e) => set("job_title", e.target.value)}
+          />
+        )}
       </Field>
       <Field label="Email" optional error={errors.email}>
-        {(p) => <input {...p} type="email" className={inputClass} value={values.email} onChange={(e) => set("email", e.target.value)} />}
+        {(p) => (
+          <input
+            {...p}
+            type="email"
+            className={inputClass}
+            value={values.email}
+            onChange={(e) => set("email", e.target.value)}
+          />
+        )}
       </Field>
       <Field label="Phone" optional error={errors.phone}>
-        {(p) => <input {...p} type="tel" className={inputClass} value={values.phone} onChange={(e) => set("phone", e.target.value)} />}
+        {(p) => (
+          <input
+            {...p}
+            type="tel"
+            className={inputClass}
+            value={values.phone}
+            onChange={(e) => set("phone", e.target.value)}
+          />
+        )}
       </Field>
     </SlideOver>
   );

@@ -1,6 +1,7 @@
 """GET /api/dashboard: every figure from spec section 4, worked out from the data."""
 
 from datetime import date
+from typing import Any
 
 from fastapi import APIRouter
 from sqlalchemy import Connection, select
@@ -28,7 +29,7 @@ def last_12_months(today: date) -> list[date]:
 
 def _open_pipeline(all_deals: list[dict], today: date) -> dict:
     open_deals = [d for d in all_deals if d["stage"] in OPEN_STAGES]
-    by_stage = []
+    by_stage: list[dict[str, Any]] = []
     for stage in OPEN_STAGES:
         xs = [d for d in open_deals if d["stage"] == stage]
         by_stage.append(
@@ -50,7 +51,7 @@ def _open_pipeline(all_deals: list[dict], today: date) -> dict:
 
 def _months(all_deals: list[dict], today: date) -> tuple[list[dict], dict]:
     months = last_12_months(today)
-    rows = {m: {"month": m, "revenue": 0, "won": 0, "lost": 0} for m in months}
+    rows: dict[date, dict[str, Any]] = {m: {"month": m, "revenue": 0, "won": 0, "lost": 0} for m in months}
     for deal in all_deals:
         if deal["stage"] not in ("Won", "Lost") or deal["close_date"] is None:
             continue

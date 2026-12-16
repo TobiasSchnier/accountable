@@ -3,7 +3,12 @@ import { Panel } from "../ui/Panel";
 import type { Dashboard } from "./queries";
 import styles from "./Dashboard.module.css";
 
-const FILL = { New: "var(--stage-new)", Qualified: "var(--stage-qualified)", Proposal: "var(--stage-proposal)", Negotiation: "var(--stage-negotiation)" } as Record<string, string>;
+const FILL = {
+  New: "var(--stage-new)",
+  Qualified: "var(--stage-qualified)",
+  Proposal: "var(--stage-proposal)",
+  Negotiation: "var(--stage-negotiation)",
+} as Record<string, string>;
 
 /** Each open stage with its number of deals, a bar for its value, its value and expected revenue. */
 export function OpenByStage({ open }: { open: Dashboard["open"] }) {

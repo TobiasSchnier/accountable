@@ -83,7 +83,10 @@ test("field errors from the server show under their fields", async () => {
     {
       "PUT /api/deals/5": () => ({
         status: 422,
-        body: { detail: "Check the highlighted fields.", errors: { name: "Use 120 characters or fewer.", contact_id: "Choose a contact at this deal's organization." } },
+        body: {
+          detail: "Check the highlighted fields.",
+          errors: { name: "Use 120 characters or fewer.", contact_id: "Choose a contact at this deal's organization." },
+        },
       }),
     },
   );
@@ -91,7 +94,11 @@ test("field errors from the server show under their fields", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByText("Use 120 characters or fewer.")).toBeInTheDocument();
   expect(screen.getByText("Choose a contact at this deal's organization.")).toBeInTheDocument();
-  expect(calls.find((c) => c.method === "PUT")?.body).toMatchObject({ name: "Fleet tablets", stage: "Proposal", value: 50_000 });
+  expect(calls.find((c) => c.method === "PUT")?.body).toMatchObject({
+    name: "Fleet tablets",
+    stage: "Proposal",
+    value: 50_000,
+  });
   expect(onClose).not.toHaveBeenCalled();
 });
 
@@ -141,7 +148,10 @@ test("choosing an organization clears only its own error", async () => {
 });
 
 test("the stage is preset from the board, with its probability", async () => {
-  const { calls } = setup({ defaults: { stage: "Negotiation" } }, { "POST /api/deals": () => ({ status: 201, body: deal }) });
+  const { calls } = setup(
+    { defaults: { stage: "Negotiation" } },
+    { "POST /api/deals": () => ({ status: 201, body: deal }) },
+  );
   await waitForOrganizations();
   expect(screen.getByLabelText("Stage")).toHaveValue("Negotiation");
   expect(screen.getByLabelText("Probability (%)")).toHaveValue(60);
@@ -247,7 +257,9 @@ test("winning in the form sets today as the close date", async () => {
   await waitForOrganizations();
   await userEvent.selectOptions(screen.getByLabelText("Stage"), "Won");
   const today = new Date();
-  const expected = [today.getDate(), today.getMonth() + 1].map((n) => String(n).padStart(2, "0")).join(".") + `.${today.getFullYear()}`;
+  const expected =
+    [today.getDate(), today.getMonth() + 1].map((n) => String(n).padStart(2, "0")).join(".") +
+    `.${today.getFullYear()}`;
   expect(screen.getByLabelText("Close date", { exact: false })).toHaveValue(expected);
   expect(screen.getByLabelText("Probability (%)")).toHaveValue(100);
 });

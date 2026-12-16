@@ -1,6 +1,7 @@
 import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Button, IconButton } from "./Button";
+import { keepFocusInside, useModalKeys } from "./modal";
 import styles from "./SlideOver.module.css";
 
 type Props = {
@@ -27,12 +28,9 @@ export function SlideOver({ title, onClose, onSubmit, saving, submitLabel = "Sav
     return () => before?.focus?.();
   }, []);
 
-  function handleKeyDown(event: React.KeyboardEvent) {
+  useModalKeys((event) => {
     if (event.key === "Escape") {
-      // Let an open date picker close first.
-      if ((event.target as HTMLElement).closest(".react-datepicker-wrapper") && document.querySelector(".react-datepicker-popper")) {
-        return;
-      }
+      if (datePickerIsOpenAt(event.target)) return; // Let it close first.
       event.preventDefault();
       onClose();
     } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -41,7 +39,7 @@ export function SlideOver({ title, onClose, onSubmit, saving, submitLabel = "Sav
     } else if (event.key === "Tab") {
       keepFocusInside(event, panelRef.current);
     }
-  }
+  });
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -57,7 +55,6 @@ export function SlideOver({ title, onClose, onSubmit, saving, submitLabel = "Sav
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        onKeyDown={handleKeyDown}
         onSubmit={handleSubmit}
         noValidate
       >
@@ -91,23 +88,14 @@ export function SlideOver({ title, onClose, onSubmit, saving, submitLabel = "Sav
   );
 }
 
-function isMac() {
-  return typeof navigator !== "undefined" && /Mac/i.test(navigator.platform || navigator.userAgent);
+function datePickerIsOpenAt(target: EventTarget | null) {
+  return (
+    target instanceof Element &&
+    target.closest(".react-datepicker-wrapper") !== null &&
+    document.querySelector(".react-datepicker-popper") !== null
+  );
 }
 
-export function keepFocusInside(event: React.KeyboardEvent, container: HTMLElement | null) {
-  if (!container) return;
-  const focusable = [
-    ...container.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex='-1'])"),
-  ].filter((el) => el.offsetParent !== null || el === document.activeElement);
-  if (focusable.length === 0) return;
-  const first = focusable[0];
-  const last = focusable[focusable.length - 1];
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault();
-    first.focus();
-  }
+function isMac() {
+  return typeof navigator !== "undefined" && /Mac/i.test(navigator.platform || navigator.userAgent);
 }

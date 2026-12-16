@@ -60,14 +60,25 @@ export function ActivityForm({ activity, type = "note", target, onClose }: Props
             data-autofocus
             value={values.description}
             onChange={(e) => set("description", e.target.value)}
-            placeholder={values.type === "call" ? "What was agreed?" : values.type === "email" ? "What was sent or received?" : "What happened?"}
+            placeholder={
+              values.type === "call"
+                ? "What was agreed?"
+                : values.type === "email"
+                  ? "What was sent or received?"
+                  : "What happened?"
+            }
           />
         )}
       </Field>
       <Field label="When" error={errors.occurred_at}>
         {(p) => <DateField {...p} withTime value={values.occurred_at} onChange={(v) => set("occurred_at", v)} />}
       </Field>
-      <Field label="Follow-up date" optional error={errors.follow_up_date} hint="It shows on the dashboard until it's marked done.">
+      <Field
+        label="Follow-up date"
+        optional
+        error={errors.follow_up_date}
+        hint="It shows on the dashboard until it's marked done."
+      >
         {(p) => <DateField {...p} value={values.follow_up_date} onChange={(v) => set("follow_up_date", v)} />}
       </Field>
       {activity && values.follow_up_date ? (

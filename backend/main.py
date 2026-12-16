@@ -47,7 +47,7 @@ def _message(error: dict) -> str:
         return f"Choose one of: {ctx.get('expected', '').replace(chr(39), '')}."
     if kind in ("int_parsing", "int_from_float", "int_type"):
         return "Enter a whole number."
-    if kind.startswith("date") or kind.startswith("datetime"):
+    if kind.startswith(("date", "datetime")):
         return "Enter a valid date."
     if kind == "value_error" and "email" in str(error.get("msg", "")).lower():
         return "Enter a valid email address."

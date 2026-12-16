@@ -11,16 +11,36 @@
   vertical-align: middle;
 }
 
-.stageNew { background: var(--stage-new); }
-.stageQualified { background: var(--stage-qualified); }
-.stageProposal { background: var(--stage-proposal); }
-.stageNegotiation { background: var(--stage-negotiation); color: #fff; font-weight: 700; }
-.stageWon { background: var(--stage-won); }
-.stageLost { background: var(--stage-lost); }
+.stageNew {
+  background: var(--stage-new);
+}
+.stageQualified {
+  background: var(--stage-qualified);
+}
+.stageProposal {
+  background: var(--stage-proposal);
+}
+.stageNegotiation {
+  background: var(--stage-negotiation);
+  color: #fff;
+  font-weight: 700;
+}
+.stageWon {
+  background: var(--stage-won);
+}
+.stageLost {
+  background: var(--stage-lost);
+}
 
-.statusLead { background: var(--coral); }
-.statusQualified { background: var(--marigold); }
-.statusCustomer { background: var(--green); }
+.statusLead {
+  background: var(--coral);
+}
+.statusQualified {
+  background: var(--marigold);
+}
+.statusCustomer {
+  background: var(--green);
+}
 
 .late {
   background: var(--raspberry-tint);

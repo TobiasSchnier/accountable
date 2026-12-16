@@ -47,8 +47,6 @@ export function PipelinePage() {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [adding, setAdding] = useState<Stage | "new" | null>(null);
   const saving = useRef(0);
-  const columnsRef = useRef(columns);
-  columnsRef.current = columns;
   const lastOverId = useRef<UniqueIdentifier | null>(null);
   const justCrossed = useRef(false);
 
@@ -70,31 +68,39 @@ export function PipelinePage() {
    * closest card in it. A card changes column only when the pointer is inside that column, and
    * not again until the layout has settled. Guessing from overlap in the gap between two columns
    * made the card flip between them on every render until React gave up.
+   * dnd-kit runs it while rendering, so it takes the columns of that same render.
    */
-  const collisionDetection: CollisionDetection = useCallback((args) => {
-    const current = columnsRef.current;
-    if (args.pointerCoordinates === null) return closestCorners(args); // Keyboard moves
-    let overId = getFirstCollision(pointerWithin(args), "id");
-    if (overId == null || !current) {
-      // Between columns or off the board: the card stays where it last was.
-      return lastOverId.current != null ? [{ id: lastOverId.current }] : [];
-    }
-    const key = String(overId);
-    const target = key.startsWith("column:") ? (key.slice("column:".length) as Stage) : findStage(current, Number(overId));
-    if (justCrossed.current && target !== findStage(current, Number(args.active.id))) {
-      lastOverId.current = args.active.id;
-      return [{ id: args.active.id }];
-    }
-    if (key.startsWith("column:") && target) {
-      const ids = new Set(current[target].map((d) => d.id));
-      if (ids.size > 0) {
-        const closest = closestCenter({ ...args, droppableContainers: args.droppableContainers.filter((c) => ids.has(Number(c.id))) });
-        overId = closest[0]?.id ?? overId;
+  const collisionDetection: CollisionDetection = useCallback(
+    (args) => {
+      if (args.pointerCoordinates === null) return closestCorners(args); // Keyboard moves
+      let overId = getFirstCollision(pointerWithin(args), "id");
+      if (overId == null || !columns) {
+        // Between columns or off the board: the card stays where it last was.
+        return lastOverId.current != null ? [{ id: lastOverId.current }] : [];
       }
-    }
-    lastOverId.current = overId;
-    return [{ id: overId }];
-  }, []);
+      const key = String(overId);
+      const target = key.startsWith("column:")
+        ? (key.slice("column:".length) as Stage)
+        : findStage(columns, Number(overId));
+      if (justCrossed.current && target !== findStage(columns, Number(args.active.id))) {
+        lastOverId.current = args.active.id;
+        return [{ id: args.active.id }];
+      }
+      if (key.startsWith("column:") && target) {
+        const ids = new Set(columns[target].map((d) => d.id));
+        if (ids.size > 0) {
+          const closest = closestCenter({
+            ...args,
+            droppableContainers: args.droppableContainers.filter((c) => ids.has(Number(c.id))),
+          });
+          overId = closest[0]?.id ?? overId;
+        }
+      }
+      lastOverId.current = overId;
+      return [{ id: overId }];
+    },
+    [columns],
+  );
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -180,8 +186,10 @@ export function PipelinePage() {
   const name = (id: UniqueIdentifier) => dealById(id)?.name ?? "The deal";
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${name(active.id)}.`,
-    onDragOver: ({ active, over }) => (over ? `${name(active.id)} is in ${columnOf(over.id, board)}.` : `${name(active.id)} is outside the board.`),
-    onDragEnd: ({ active, over }) => (over ? `${name(active.id)} dropped in ${columnOf(over.id, board)}.` : `${name(active.id)} put back.`),
+    onDragOver: ({ active, over }) =>
+      over ? `${name(active.id)} is in ${columnOf(over.id, board)}.` : `${name(active.id)} is outside the board.`,
+    onDragEnd: ({ active, over }) =>
+      over ? `${name(active.id)} dropped in ${columnOf(over.id, board)}.` : `${name(active.id)} put back.`,
     onDragCancel: ({ active }) => `Moving ${name(active.id)} was cancelled. It's back where it was.`,
   };
 
@@ -229,7 +237,8 @@ export function PipelinePage() {
         accessibility={{
           announcements,
           screenReaderInstructions: {
-            draggable: "Press Space to pick up the deal, the arrow keys to move it, Space to drop it and Escape to cancel. Press Enter to open the deal.",
+            draggable:
+              "Press Space to pick up the deal, the arrow keys to move it, Space to drop it and Escape to cancel. Press Enter to open the deal.",
           },
         }}
       >
@@ -242,7 +251,9 @@ export function PipelinePage() {
         </div>
         <DragOverlay>{active ? <CardFace deal={active} overlay /> : null}</DragOverlay>
       </DndContext>
-      {adding ? <DealForm defaults={adding === "new" ? undefined : { stage: adding }} onClose={() => setAdding(null)} /> : null}
+      {adding ? (
+        <DealForm defaults={adding === "new" ? undefined : { stage: adding }} onClose={() => setAdding(null)} />
+      ) : null}
     </div>
   );
 }

@@ -2,7 +2,14 @@ import { boardTotals, columnTotals, moveCard, toColumns, type CardLike } from ".
 
 const today = "2026-12-13";
 
-function card(id: number, stage: CardLike["stage"], position: number, value = 1000, probability?: number, close_date: string | null = "2027-01-15"): CardLike {
+function card(
+  id: number,
+  stage: CardLike["stage"],
+  position: number,
+  value = 1000,
+  probability?: number,
+  close_date: string | null = "2027-01-15",
+): CardLike {
   const usual = { New: 10, Qualified: 20, Proposal: 40, Negotiation: 60, Won: 100, Lost: 0 }[stage];
   return { id, stage, position, value, probability: probability ?? usual, close_date, is_late: false };
 }
@@ -49,7 +56,13 @@ test("a drop across columns, at the top, middle and end", () => {
 });
 
 test("a change of stage applies the new probability", () => {
-  const next = moveCard(toColumns([...deals, { ...card(7, "Proposal", 3), probability: 55 }]), 7, "Negotiation", 0, today);
+  const next = moveCard(
+    toColumns([...deals, { ...card(7, "Proposal", 3), probability: 55 }]),
+    7,
+    "Negotiation",
+    0,
+    today,
+  );
   expect(next.Negotiation[0]).toMatchObject({ id: 7, stage: "Negotiation", probability: 60 });
 });
 
@@ -62,7 +75,11 @@ test("won and lost take today as the close date, and reopening clears it", () =>
   const columns = toColumns(deals);
   expect(moveCard(columns, 1, "Won", 0, today).Won[0]).toMatchObject({ id: 1, close_date: today, probability: 100 });
   expect(moveCard(columns, 1, "Lost", 0, today).Lost[0]).toMatchObject({ id: 1, close_date: today, probability: 0 });
-  expect(moveCard(columns, 6, "Proposal", 0, today).Proposal[0]).toMatchObject({ id: 6, close_date: null, probability: 40 });
+  expect(moveCard(columns, 6, "Proposal", 0, today).Proposal[0]).toMatchObject({
+    id: 6,
+    close_date: null,
+    probability: 40,
+  });
 });
 
 test("late is worked out again after a move", () => {

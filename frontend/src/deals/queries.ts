@@ -59,7 +59,10 @@ export function useSaveDeal() {
 }
 
 export function useDeleteDeal() {
-  return useMutation({ mutationFn: (id: number) => api.delete(`/deals/${id}`), onSuccess: (_result, id) => refreshAll(["deals", id]) });
+  return useMutation({
+    mutationFn: (id: number) => api.delete(`/deals/${id}`),
+    onSuccess: (_result, id) => refreshAll(["deals", id]),
+  });
 }
 
 export function moveDeal(id: number, stage: Stage, index: number) {

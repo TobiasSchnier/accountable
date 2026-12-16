@@ -23,7 +23,9 @@ export function DetailsPanel({ title = "Details", rows, onEdit, onDelete, editLa
         {rows.map(([label, value]) => (
           <div key={label} className={styles.row}>
             <dt>{label}</dt>
-            <dd>{value === null || value === undefined || value === "" ? <span className="muted">Not set</span> : value}</dd>
+            <dd>
+              {value === null || value === undefined || value === "" ? <span className="muted">Not set</span> : value}
+            </dd>
           </div>
         ))}
       </dl>

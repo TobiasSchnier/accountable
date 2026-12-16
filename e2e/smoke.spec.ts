@@ -21,7 +21,10 @@ test("opens on the dashboard with sample data, and every nav link opens its sect
 });
 
 test("back and refresh work on every address", async ({ page }) => {
-  const addresses: { path: string; heading: RegExp }[] = SECTIONS.map((s) => ({ path: s.path, heading: new RegExp(`^${s.label}`) }));
+  const addresses: { path: string; heading: RegExp }[] = SECTIONS.map((s) => ({
+    path: s.path,
+    heading: new RegExp(`^${s.label}`),
+  }));
   await page.goto("/organizations");
   await page.getByRole("link", { name: "Halden Logistics" }).click();
   addresses.push({ path: new URL(page.url()).pathname, heading: /Halden Logistics/ });
@@ -55,7 +58,9 @@ test("the brand fonts load", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
-    return Array.from(document.fonts).filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, ""));
+    return Array.from(document.fonts)
+      .filter((f) => f.status === "loaded")
+      .map((f) => f.family.replace(/"/g, ""));
   });
   for (const family of ["Instrument Sans", "Instrument Serif", "JetBrains Mono"]) expect(loaded).toContain(family);
   const used = await page.evaluate(() => ({

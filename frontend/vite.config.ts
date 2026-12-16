@@ -19,5 +19,12 @@ export default defineConfig({
     // A stray .only would quietly skip the rest, so it fails the run instead.
     allowOnly: false,
     css: { modules: { classNameStrategy: "non-scoped" } },
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test-setup.ts", "src/test-utils.tsx"],
+      reporter: ["text-summary", "text"],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 });

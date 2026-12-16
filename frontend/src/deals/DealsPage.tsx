@@ -61,8 +61,22 @@ const columns: ColumnSpec<Deal>[] = [
     searchable: true,
   },
   { id: "stage", header: "Stage", value: (d) => STAGES.indexOf(d.stage), cell: (d) => <StageBadge stage={d.stage} /> },
-  { id: "value", header: "Value", value: (d) => d.value, cell: (d) => formatAmount(d.value), align: "right", mono: true },
-  { id: "probability", header: "Probability", value: (d) => d.probability, cell: (d) => formatPercent(d.probability), align: "right", mono: true },
+  {
+    id: "value",
+    header: "Value",
+    value: (d) => d.value,
+    cell: (d) => formatAmount(d.value),
+    align: "right",
+    mono: true,
+  },
+  {
+    id: "probability",
+    header: "Probability",
+    value: (d) => d.probability,
+    cell: (d) => formatPercent(d.probability),
+    align: "right",
+    mono: true,
+  },
   { id: "close_date", header: "Close date", value: (d) => d.close_date, cell: (d) => <CloseDate deal={d} /> },
 ];
 
@@ -80,7 +94,11 @@ export function DealsPage() {
 
   return (
     <>
-      <PageHeader title="Deals" subtitle="Potential sales, with their stage, value and close date" actions={addButton} />
+      <PageHeader
+        title="Deals"
+        subtitle="Potential sales, with their stage, value and close date"
+        actions={addButton}
+      />
       {isPending ? (
         <Loading />
       ) : isError ? (
@@ -99,7 +117,9 @@ export function DealsPage() {
         />
       )}
       {editing ? <DealForm deal={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} /> : null}
-      {deleting ? <DeleteDeal deal={deleting} onCancel={() => setDeleting(null)} onDeleted={() => setDeleting(null)} /> : null}
+      {deleting ? (
+        <DeleteDeal deal={deleting} onCancel={() => setDeleting(null)} onDeleted={() => setDeleting(null)} />
+      ) : null}
     </>
   );
 }

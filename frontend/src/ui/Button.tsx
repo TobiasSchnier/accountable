@@ -9,7 +9,14 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
 };
 
-export function Button({ variant = "secondary", icon: Icon, children, className, type = "button", ...rest }: ButtonProps) {
+export function Button({
+  variant = "secondary",
+  icon: Icon,
+  children,
+  className,
+  type = "button",
+  ...rest
+}: ButtonProps) {
   return (
     <button type={type} className={`${styles.btn} ${styles[variant]} ${className ?? ""}`} {...rest}>
       {Icon ? <Icon size={16} aria-hidden /> : null}
@@ -26,7 +33,15 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">
 };
 
 /** An icon-only button. Its label is read out by screen readers and shown as a tooltip. */
-export function IconButton({ label, icon: Icon, tone = "default", tooltip = "above", className, type = "button", ...rest }: IconButtonProps) {
+export function IconButton({
+  label,
+  icon: Icon,
+  tone = "default",
+  tooltip = "above",
+  className,
+  type = "button",
+  ...rest
+}: IconButtonProps) {
   return (
     <button
       type={type}

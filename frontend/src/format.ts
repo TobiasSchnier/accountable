@@ -43,8 +43,9 @@ export function formatAmountShort(value: number): string {
   return formatAmount(value);
 }
 
-function trimZeros(text: string): string {
-  return text.includes(".") ? text.replace(/\.?0+$/, "") : text;
+/** Drops trailing zeros from a toFixed(2) result, as in 1.50 to 1.5 and 2.00 to 2. */
+function trimZeros(fixed: string): string {
+  return fixed.replace(/\.?0+$/, "");
 }
 
 export function formatPercent(value: number): string {

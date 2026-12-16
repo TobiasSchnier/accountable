@@ -59,7 +59,14 @@ test("log a note, a call and an email on a contact and on a deal, newest first o
   await expect(entries(page)).toHaveText([/Deal email/, /Deal call/, /Deal note/]);
 
   await page.getByRole("link", { name: person }).click();
-  await expect(entries(page)).toHaveText([/Deal email/, /Deal call/, /Deal note/, /Contact call/, /Contact email/, /Contact note/]);
+  await expect(entries(page)).toHaveText([
+    /Deal email/,
+    /Deal call/,
+    /Deal note/,
+    /Contact call/,
+    /Contact email/,
+    /Contact note/,
+  ]);
   await expect(entries(page).filter({ hasText: "Deal call" }).getByRole("link", { name: deal })).toBeVisible();
   await expect(entries(page).filter({ hasText: "Contact call" }).getByRole("link")).toHaveCount(0);
 });

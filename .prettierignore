@@ -1,0 +1,9 @@
+# Prose and course material keep their own layout
+*.md
+course/
+community_contributions/
+docs/
+package-lock.json
+# Written by the coding agent's own tools
+.claude/
+.mcp.json

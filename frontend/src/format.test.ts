@@ -70,3 +70,16 @@ describe("in a time zone west of UTC", () => {
     expect(todayISO(new Date(2026, 11, 13, 23, 30))).toBe("2026-12-13");
   });
 });
+
+test("an empty date and time shows nothing", () => {
+  expect(formatDateTime(undefined)).toBe("");
+  expect(formatDate(undefined)).toBe("");
+});
+
+test("negative amounts keep their sign before the euro sign", () => {
+  expect(formatAmount(-48200)).toBe("-€48,200");
+  expect(formatAmountShort(-1_240_000)).toBe("-€1.24M");
+  expect(formatAmountShort(-850_000)).toBe("-€850K");
+  expect(formatAmountShort(-999_700)).toBe("-€1M");
+  expect(formatAmountShort(-950)).toBe("-€950");
+});

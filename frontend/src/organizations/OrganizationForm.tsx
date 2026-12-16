@@ -38,17 +38,37 @@ export function OrganizationForm({ organization, onClose, onSaved }: Props) {
       error={form.formError}
     >
       <Field label="Name" error={errors.name}>
-        {(p) => <input {...p} className={inputClass} value={values.name} onChange={(e) => set("name", e.target.value)} maxLength={200} />}
+        {(p) => (
+          <input
+            {...p}
+            className={inputClass}
+            value={values.name}
+            onChange={(e) => set("name", e.target.value)}
+            maxLength={200}
+          />
+        )}
       </Field>
       <Field label="Website" optional error={errors.website} hint="https:// is added if you leave it out.">
         {(p) => (
-          <input {...p} className={inputClass} value={values.website} onChange={(e) => set("website", e.target.value)} placeholder="northwind.example" />
+          <input
+            {...p}
+            className={inputClass}
+            value={values.website}
+            onChange={(e) => set("website", e.target.value)}
+            placeholder="northwind.example"
+          />
         )}
       </Field>
       <Field label="Industry" optional error={errors.industry}>
         {(p) => (
           <>
-            <input {...p} className={inputClass} value={values.industry} onChange={(e) => set("industry", e.target.value)} list="industries" />
+            <input
+              {...p}
+              className={inputClass}
+              value={values.industry}
+              onChange={(e) => set("industry", e.target.value)}
+              list="industries"
+            />
             <datalist id="industries">
               {industries.map((industry) => (
                 <option key={industry} value={industry} />
@@ -58,7 +78,15 @@ export function OrganizationForm({ organization, onClose, onSaved }: Props) {
         )}
       </Field>
       <Field label="Notes" optional error={errors.notes}>
-        {(p) => <textarea {...p} className={inputClass} rows={5} value={values.notes} onChange={(e) => set("notes", e.target.value)} />}
+        {(p) => (
+          <textarea
+            {...p}
+            className={inputClass}
+            rows={5}
+            value={values.notes}
+            onChange={(e) => set("notes", e.target.value)}
+          />
+        )}
       </Field>
     </SlideOver>
   );

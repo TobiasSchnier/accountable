@@ -3,7 +3,7 @@
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from backend.crm import deals as deal_rules
 from backend.crm.schemas import (
@@ -15,7 +15,7 @@ from backend.crm.schemas import (
     Status,
 )
 from backend.crm.tables import activities, contacts, deals, organizations
-from backend.db import get_engine
+from backend.db import get_engine, insert_row
 
 router = APIRouter(prefix="/contacts", tags=["contacts"])
 
@@ -53,7 +53,7 @@ def list_contacts(status: Status | None = None):
 def create_contact(body: ContactIn):
     with get_engine().begin() as conn:
         _check_organization(conn, body)
-        new_id = conn.execute(insert(contacts).values(**body.model_dump())).inserted_primary_key[0]
+        new_id = insert_row(conn, contacts, **body.model_dump())
         return get_contact(conn, new_id)
 
 

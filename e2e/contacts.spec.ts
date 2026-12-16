@@ -1,19 +1,31 @@
 import { test, expect, expectSortable, fillForm, row, save, uniqueName } from "./fixtures";
 
 async function statusCount(page: import("@playwright/test").Page, status: string): Promise<number> {
-  const text = await page.getByRole("group", { name: "Filter by status" }).getByRole("button", { name: new RegExp(`^${status}`) }).innerText();
+  const text = await page
+    .getByRole("group", { name: "Filter by status" })
+    .getByRole("button", { name: new RegExp(`^${status}`) })
+    .innerText();
   return Number(text.replace(/\D/g, ""));
 }
 
 test("add a lead, a qualified contact and a customer, then edit and delete, with reloads", async ({ page }) => {
   const tag = uniqueName("Tester");
   await page.goto("/contacts");
-  const before = { Lead: await statusCount(page, "Lead"), Qualified: await statusCount(page, "Qualified"), Customer: await statusCount(page, "Customer") };
+  const before = {
+    Lead: await statusCount(page, "Lead"),
+    Qualified: await statusCount(page, "Qualified"),
+    Customer: await statusCount(page, "Customer"),
+  };
 
   for (const status of ["Lead", "Qualified", "Customer"] as const) {
     await page.getByRole("button", { name: "New contact" }).click();
     if (status === "Lead") await expect(page.getByRole("dialog").getByLabel("Status")).toHaveValue("Lead");
-    await fillForm(page, { Name: `${tag} ${status}`, Status: status, Email: `${status.toLowerCase()}@test.example`, Organization: "Halden Logistics" });
+    await fillForm(page, {
+      Name: `${tag} ${status}`,
+      Status: status,
+      Email: `${status.toLowerCase()}@test.example`,
+      Organization: "Halden Logistics",
+    });
     await save(page);
   }
   await page.reload();
@@ -29,14 +41,18 @@ test("add a lead, a qualified contact and a customer, then edit and delete, with
   await expect(page.locator("table tbody tr")).toContainText(`${tag} Qualified`);
   await page.getByRole("button", { name: /^All/ }).click();
 
-  await row(page, `${tag} Lead`).getByRole("button", { name: `Edit ${tag} Lead` }).click();
+  await row(page, `${tag} Lead`)
+    .getByRole("button", { name: `Edit ${tag} Lead` })
+    .click();
   await fillForm(page, { Name: `${tag} Renamed`, Phone: "+49 30 123 4567" });
   await save(page);
   await page.reload();
   await page.getByRole("searchbox").fill(tag);
   await expect(row(page, `${tag} Renamed`)).toContainText("+49 30 123 4567");
 
-  await row(page, `${tag} Renamed`).getByRole("button", { name: `Delete ${tag} Renamed` }).click();
+  await row(page, `${tag} Renamed`)
+    .getByRole("button", { name: `Delete ${tag} Renamed` })
+    .click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete contact" }).click();
   await expect(page.locator("table tbody tr")).toHaveCount(2);
   await page.reload();
@@ -122,7 +138,9 @@ test("the record page shows the organization and the deals they lead", async ({ 
   await page.getByRole("link", { name: "Halden Logistics" }).first().click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Halden Logistics");
   await page.goBack();
-  const deals = page.getByRole("region", { name: "Deals they lead" }).or(page.locator("section", { hasText: "Deals they lead" }));
+  const deals = page
+    .getByRole("region", { name: "Deals they lead" })
+    .or(page.locator("section", { hasText: "Deals they lead" }));
   await expect(deals.getByRole("link", { name: /Warehouse scanners/ })).toBeVisible();
   await expect(deals.getByRole("link", { name: /Route planning pilot/ })).toBeVisible();
 });

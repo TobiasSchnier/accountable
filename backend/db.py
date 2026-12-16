@@ -2,8 +2,9 @@
 
 import os
 from pathlib import Path
+from typing import Any
 
-from sqlalchemy import Engine, MetaData, create_engine, event
+from sqlalchemy import Connection, Engine, MetaData, Table, create_engine, event, insert
 
 DEFAULT_PATH = "data/accountable.db"
 
@@ -46,3 +47,8 @@ def create_all() -> None:
     from backend.crm import tables  # noqa: F401
 
     metadata.create_all(get_engine())
+
+
+def insert_row(conn: Connection, table: Table, **values: Any) -> int:
+    """Inserts one row into `table` and returns its new id."""
+    return conn.execute(insert(table).values(**values).returning(table.c.id)).scalar_one()

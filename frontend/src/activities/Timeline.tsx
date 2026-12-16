@@ -69,7 +69,9 @@ export function Timeline(target: Target) {
           ))}
         </ol>
       )}
-      {form ? <ActivityForm type={form.type} activity={form.activity} target={target} onClose={() => setForm(null)} /> : null}
+      {form ? (
+        <ActivityForm type={form.type} activity={form.activity} target={target} onClose={() => setForm(null)} />
+      ) : null}
       {deleting ? (
         <ConfirmDialog
           title={`Delete this ${deleting.type}?`}
@@ -78,7 +80,9 @@ export function Timeline(target: Target) {
           onCancel={() => setDeleting(null)}
           busy={remove.isPending}
         >
-          <p>"{deleting.description}" will be deleted{deleting.follow_up_date ? ", along with its follow-up" : ""}.</p>
+          <p>
+            "{deleting.description}" will be deleted{deleting.follow_up_date ? ", along with its follow-up" : ""}.
+          </p>
         </ConfirmDialog>
       ) : null}
     </Panel>

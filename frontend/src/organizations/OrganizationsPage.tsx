@@ -37,7 +37,14 @@ const columns: ColumnSpec<OrganizationListItem>[] = [
   },
   { id: "contacts", header: "Contacts", value: (o) => o.contact_count, align: "right", mono: true },
   { id: "deals", header: "Open deals", value: (o) => o.open_deal_count, align: "right", mono: true },
-  { id: "value", header: "Open value", value: (o) => o.open_value, cell: (o) => formatAmount(o.open_value), align: "right", mono: true },
+  {
+    id: "value",
+    header: "Open value",
+    value: (o) => o.open_value,
+    cell: (o) => formatAmount(o.open_value),
+    align: "right",
+    mono: true,
+  },
 ];
 
 export function OrganizationsPage() {
@@ -72,8 +79,16 @@ export function OrganizationsPage() {
           initialSort={[{ id: "name", desc: false }]}
         />
       )}
-      {editing ? <OrganizationForm organization={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} /> : null}
-      {deleting ? <DeleteOrganization organization={deleting} onCancel={() => setDeleting(null)} onDeleted={() => setDeleting(null)} /> : null}
+      {editing ? (
+        <OrganizationForm organization={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />
+      ) : null}
+      {deleting ? (
+        <DeleteOrganization
+          organization={deleting}
+          onCancel={() => setDeleting(null)}
+          onDeleted={() => setDeleting(null)}
+        />
+      ) : null}
     </>
   );
 }

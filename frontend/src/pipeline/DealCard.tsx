@@ -19,7 +19,10 @@ const METER: Record<Deal["stage"], string> = {
 type CardProps = HTMLAttributes<HTMLDivElement> & { deal: Deal; overlay?: boolean };
 
 /** How a deal looks on the board. */
-export const CardFace = forwardRef<HTMLDivElement, CardProps>(function CardFace({ deal, overlay, className, ...rest }, ref) {
+export const CardFace = forwardRef<HTMLDivElement, CardProps>(function CardFace(
+  { deal, overlay, className, ...rest },
+  ref,
+) {
   return (
     <div
       ref={ref}
@@ -40,7 +43,9 @@ export const CardFace = forwardRef<HTMLDivElement, CardProps>(function CardFace(
         <i style={{ width: `${deal.probability}%`, background: METER[deal.stage] }} />
       </div>
       <div className={styles.foot}>
-        <span className={styles.date}>{deal.close_date ? formatDate(deal.close_date) : <span className={styles.noDate}>No close date</span>}</span>
+        <span className={styles.date}>
+          {deal.close_date ? formatDate(deal.close_date) : <span className={styles.noDate}>No close date</span>}
+        </span>
         {deal.is_late ? <span className={styles.lateFlag}>Late</span> : <span>{formatPercent(deal.probability)}</span>}
       </div>
     </div>
@@ -50,7 +55,10 @@ export const CardFace = forwardRef<HTMLDivElement, CardProps>(function CardFace(
 /** A card that can be dragged, clicked to open, or picked up with Space and opened with Enter. */
 export function DealCard({ deal }: { deal: Deal }) {
   const navigate = useNavigate();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging, active } = useSortable({ id: deal.id, data: { stage: deal.stage } });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging, active } = useSortable({
+    id: deal.id,
+    data: { stage: deal.stage },
+  });
   const label = `${deal.name}, ${deal.organization_name}, ${formatAmount(deal.value)}, ${deal.stage}${deal.is_late ? ", late" : ""}`;
 
   if (isDragging) {
@@ -58,7 +66,11 @@ export function DealCard({ deal }: { deal: Deal }) {
       <div
         ref={setNodeRef}
         className={styles.slot}
-        style={{ transform: CSS.Translate.toString(transform), transition, height: active?.rect.current.initial?.height }}
+        style={{
+          transform: CSS.Translate.toString(transform),
+          transition,
+          height: active?.rect.current.initial?.height,
+        }}
         data-testid="drop-slot"
         aria-hidden
       />

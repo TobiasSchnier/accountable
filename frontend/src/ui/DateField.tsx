@@ -19,7 +19,9 @@ export function DateField({ id, value, onChange, withTime = false, placeholder, 
     <DatePicker
       id={id}
       selected={value ? parseDate(value) : null}
-      onChange={(date: Date | null) => onChange(date ? format(date, withTime ? "yyyy-MM-dd'T'HH:mm:ss" : "yyyy-MM-dd") : null)}
+      onChange={(date: Date | null) =>
+        onChange(date ? format(date, withTime ? "yyyy-MM-dd'T'HH:mm:ss" : "yyyy-MM-dd") : null)
+      }
       dateFormat={withTime ? "dd.MM.yyyy HH:mm" : "dd.MM.yyyy"}
       showTimeSelect={withTime}
       timeFormat="HH:mm"

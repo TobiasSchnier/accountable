@@ -31,7 +31,13 @@ export function findStage<T extends CardLike>(columns: Columns<T>, id: number): 
  * server will apply. Returns new columns and leaves the given ones untouched, so they can be
  * put back if saving fails.
  */
-export function moveCard<T extends CardLike>(columns: Columns<T>, id: number, toStage: Stage, index: number, today: string): Columns<T> {
+export function moveCard<T extends CardLike>(
+  columns: Columns<T>,
+  id: number,
+  toStage: Stage,
+  index: number,
+  today: string,
+): Columns<T> {
   const fromStage = findStage(columns, id);
   if (!fromStage) return columns;
   const card = columns[fromStage].find((c) => c.id === id)!;

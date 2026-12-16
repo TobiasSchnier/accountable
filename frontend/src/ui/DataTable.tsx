@@ -57,7 +57,8 @@ const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
   sortFns: {
-    smart: (rowA, rowB, columnId) => compare(rowA.getValue(columnId) as CellValue, rowB.getValue(columnId) as CellValue),
+    smart: (rowA, rowB, columnId) =>
+      compare(rowA.getValue(columnId) as CellValue, rowB.getValue(columnId) as CellValue),
   },
   columnFilteringFeature,
   globalFilteringFeature,
@@ -194,7 +195,12 @@ export function DataTable<T extends RowData>({
                   {hasActions ? (
                     <td className={styles.actions}>
                       {onEdit ? (
-                        <IconButton label={`Edit ${noun.one}`} icon={Pencil} onClick={() => onEdit(record)} aria-label={`Edit ${rowLabel(record)}`} />
+                        <IconButton
+                          label={`Edit ${noun.one}`}
+                          icon={Pencil}
+                          onClick={() => onEdit(record)}
+                          aria-label={`Edit ${rowLabel(record)}`}
+                        />
                       ) : null}
                       {onDelete ? (
                         <IconButton

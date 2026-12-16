@@ -3,7 +3,12 @@ import { formatAmount, formatAmountShort, formatPercent } from "../format";
 import type { Dashboard } from "./queries";
 import styles from "./Dashboard.module.css";
 
-const STAGE_FILL = { New: "var(--stage-new)", Qualified: "var(--stage-qualified)", Proposal: "var(--stage-proposal)", Negotiation: "var(--stage-negotiation)" } as const;
+const STAGE_FILL = {
+  New: "var(--stage-new)",
+  Qualified: "var(--stage-qualified)",
+  Proposal: "var(--stage-proposal)",
+  Negotiation: "var(--stage-negotiation)",
+} as const;
 
 /** The four headline figures, each with a small visual under it. */
 export function KpiStrip({ data }: { data: Dashboard }) {
@@ -20,11 +25,19 @@ export function KpiStrip({ data }: { data: Dashboard }) {
           {open.by_stage
             .filter((s) => s.value > 0)
             .map((s) => (
-              <i key={s.stage} style={{ flex: s.value, background: STAGE_FILL[s.stage as keyof typeof STAGE_FILL] }} title={`${s.stage}: ${formatAmount(s.value)}`} />
+              <i
+                key={s.stage}
+                style={{ flex: s.value, background: STAGE_FILL[s.stage as keyof typeof STAGE_FILL] }}
+                title={`${s.stage}: ${formatAmount(s.value)}`}
+              />
             ))}
         </div>
         <div className={styles.segSub}>
-          <b data-testid="kpi-open-count">{open.count}</b> open deals, <b className={styles.alert} data-testid="kpi-late-count">{open.late_count}</b> late
+          <b data-testid="kpi-open-count">{open.count}</b> open deals,{" "}
+          <b className={styles.alert} data-testid="kpi-late-count">
+            {open.late_count}
+          </b>{" "}
+          late
         </div>
       </div>
       <div className={styles.seg}>
@@ -46,7 +59,14 @@ export function KpiStrip({ data }: { data: Dashboard }) {
           {formatAmountShort(won.revenue)}
         </div>
         <div className={styles.spark} aria-hidden>
-          <LineChart accessibilityLayer={false} tabIndex={-1} width={150} height={26} data={months} margin={{ top: 3, right: 2, bottom: 3, left: 2 }}>
+          <LineChart
+            accessibilityLayer={false}
+            tabIndex={-1}
+            width={150}
+            height={26}
+            data={months}
+            margin={{ top: 3, right: 2, bottom: 3, left: 2 }}
+          >
             <YAxis hide domain={["dataMin", "dataMax"]} />
             <Line dataKey="revenue" stroke="var(--green)" strokeWidth={2} dot={false} isAnimationActive={false} />
           </LineChart>

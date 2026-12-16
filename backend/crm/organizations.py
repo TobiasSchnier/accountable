@@ -3,7 +3,7 @@
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import Connection, delete, func, insert, select, update
+from sqlalchemy import Connection, delete, func, select, update
 
 from backend.crm import deals as deal_rules
 from backend.crm.schemas import (
@@ -14,7 +14,7 @@ from backend.crm.schemas import (
     OrganizationRow,
 )
 from backend.crm.tables import activities, contacts, deals, organizations
-from backend.db import get_engine
+from backend.db import get_engine, insert_row
 
 router = APIRouter(tags=["organizations"])
 
@@ -29,9 +29,7 @@ def get_organization(conn: Connection, organization_id: int) -> dict[str, Any]:
 @router.get("/organizations", response_model=list[OrganizationListItem])
 def list_organizations():
     contact_count = (
-        select(contacts.c.organization_id, func.count().label("n"))
-        .group_by(contacts.c.organization_id)
-        .subquery()
+        select(contacts.c.organization_id, func.count().label("n")).group_by(contacts.c.organization_id).subquery()
     )
     open_deals = (
         select(deals.c.organization_id, func.count().label("n"), func.sum(deals.c.value).label("value"))
@@ -57,7 +55,7 @@ def list_organizations():
 @router.post("/organizations", response_model=OrganizationRow, status_code=201)
 def create_organization(body: OrganizationIn):
     with get_engine().begin() as conn:
-        new_id = conn.execute(insert(organizations).values(**body.model_dump())).inserted_primary_key[0]
+        new_id = insert_row(conn, organizations, **body.model_dump())
         return get_organization(conn, new_id)
 
 
@@ -117,9 +115,7 @@ def delete_organization(organization_id: int):
     """Keeps the contacts, without an organization, and deletes the deals and their activities."""
     with get_engine().begin() as conn:
         get_organization(conn, organization_id)
-        conn.execute(
-            update(contacts).where(contacts.c.organization_id == organization_id).values(organization_id=None)
-        )
+        conn.execute(update(contacts).where(contacts.c.organization_id == organization_id).values(organization_id=None))
         deal_ids = _deal_ids(conn, organization_id)
         stages = set(conn.scalars(select(deals.c.stage).where(deals.c.id.in_(deal_ids))))
         deal_rules.delete_deal_rows(conn, deal_ids)

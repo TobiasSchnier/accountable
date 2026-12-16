@@ -102,7 +102,9 @@ export function ContactPage() {
         <Timeline contactId={contact.id} />
       </RecordLayout>
       {open === "edit" ? <ContactForm contact={contact} onClose={close} /> : null}
-      {open === "delete" ? <DeleteContact contact={contact} onCancel={close} onDeleted={() => navigate("/contacts")} /> : null}
+      {open === "delete" ? (
+        <DeleteContact contact={contact} onCancel={close} onDeleted={() => navigate("/contacts")} />
+      ) : null}
     </>
   );
 }

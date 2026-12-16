@@ -44,7 +44,9 @@ def test_deal_rules(client, make):
 
 def test_deal_with_no_organization(client):
     assert errors(client.post("/api/deals", json={"name": "D", "value": 1}))["organization_id"] == "Required."
-    assert "organization_id" in errors(client.post("/api/deals", json={"name": "D", "value": 1, "organization_id": 999}))
+    assert "organization_id" in errors(
+        client.post("/api/deals", json={"name": "D", "value": 1, "organization_id": 999})
+    )
 
 
 def test_unknown_status(client):

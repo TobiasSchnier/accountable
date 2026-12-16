@@ -4,7 +4,12 @@ test("add, find, edit and delete a deal, with reloads", async ({ page }) => {
   const name = uniqueName("Forklift fleet");
   await page.goto("/deals");
   await page.getByRole("button", { name: "New deal" }).click();
-  await fillForm(page, { Name: name, Organization: "Halden Logistics", "Main contact": "Mara Lindqvist", "Value (€)": "48200" });
+  await fillForm(page, {
+    Name: name,
+    Organization: "Halden Logistics",
+    "Main contact": "Mara Lindqvist",
+    "Value (€)": "48200",
+  });
   await expect(page.getByRole("dialog").getByLabel("Probability (%)")).toHaveValue("10");
   await save(page);
   await expect(page.getByText("Deal saved.")).toBeVisible();
@@ -20,14 +25,18 @@ test("add, find, edit and delete a deal, with reloads", async ({ page }) => {
   await page.getByRole("searchbox").fill("lindqvist");
   await expect(row(page, name)).toBeVisible();
 
-  await row(page, name).getByRole("button", { name: `Edit ${name}` }).click();
+  await row(page, name)
+    .getByRole("button", { name: `Edit ${name}` })
+    .click();
   await fillForm(page, { "Value (€)": "52000" });
   await save(page);
   await page.reload();
   await page.getByRole("searchbox").fill(name);
   await expect(row(page, name)).toContainText("€52,000");
 
-  await row(page, name).getByRole("button", { name: `Delete ${name}` }).click();
+  await row(page, name)
+    .getByRole("button", { name: `Delete ${name}` })
+    .click();
   await expect(page.getByRole("alertdialog")).toContainText("This can't be undone.");
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete deal" }).click();
   await expect(page.getByText(`No deals match "${name}".`)).toBeVisible();

@@ -14,7 +14,7 @@ export function useForm<V extends Record<string, unknown>>(initial: V) {
   function set<K extends keyof V>(key: K, value: V[K]) {
     setValues((current) => ({ ...current, [key]: value }));
     if (errors[key as string]) {
-      setErrors(({ [key as string]: _gone, ...rest }) => rest);
+      setErrors((current) => Object.fromEntries(Object.entries(current).filter(([field]) => field !== key)));
     }
   }
 

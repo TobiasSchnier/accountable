@@ -50,7 +50,12 @@ export function uniqueName(prefix: string): string {
 }
 
 /** Drags with the mouse in small steps, as dnd-kit's pointer sensor needs. */
-export async function dragTo(page: Page, source: Locator, target: Locator, position: "top" | "center" | "bottom" = "center") {
+export async function dragTo(
+  page: Page,
+  source: Locator,
+  target: Locator,
+  position: "top" | "center" | "bottom" = "center",
+) {
   const from = await source.boundingBox();
   if (!from) throw new Error("drag source not visible");
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
@@ -95,11 +100,14 @@ export async function expectSortable(page: Page, heading: string, kind: "text" |
     return t.toLowerCase();
   };
   const compare = (a: string | number, b: string | number) =>
-    typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), "en", { sensitivity: "base", numeric: true });
+    typeof a === "number" && typeof b === "number"
+      ? a - b
+      : String(a).localeCompare(String(b), "en", { sensitivity: "base", numeric: true });
   const button = page.locator("table thead").getByRole("button", { name: heading, exact: true });
 
   await button.click();
-  if ((await page.locator("table thead th", { hasText: heading }).getAttribute("aria-sort")) === "descending") await button.click();
+  if ((await page.locator("table thead th", { hasText: heading }).getAttribute("aria-sort")) === "descending")
+    await button.click();
   await expect(page.locator("table thead th", { hasText: heading })).toHaveAttribute("aria-sort", "ascending");
   const up = (await columnTexts(page, heading)).filter((t) => t.trim() && !/^(None|No )/.test(t.trim())).map(key);
   expect(up).toEqual([...up].sort(compare));
@@ -134,11 +142,18 @@ export function todayText(): string {
 
 /** The value of a field in a record page's details panel. */
 export function detail(page: Page, label: string): Locator {
-  return page.locator("dl > div").filter({ has: page.locator("dt", { hasText: new RegExp(`^${label}$`) }) }).locator("dd");
+  return page
+    .locator("dl > div")
+    .filter({ has: page.locator("dt", { hasText: new RegExp(`^${label}$`) }) })
+    .locator("dd");
 }
 
 /** Makes records straight through the API, for tests that need a known starting point. */
-export async function apiCreate<T = { id: number; name: string }>(page: Page, path: string, body: Record<string, unknown>): Promise<T> {
+export async function apiCreate<T = { id: number; name: string }>(
+  page: Page,
+  path: string,
+  body: Record<string, unknown>,
+): Promise<T> {
   const response = await page.request.post(`/api${path}`, { data: body });
   expect(response.status(), await response.text()).toBe(201);
   return (await response.json()) as T;

@@ -1,6 +1,6 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 import { Button } from "./Button";
-import { keepFocusInside } from "./SlideOver";
+import { keepFocusInside, useModalKeys } from "./modal";
 import styles from "./ConfirmDialog.module.css";
 
 type Props = {
@@ -22,8 +22,27 @@ export function ConfirmDialog({ title, children, confirmLabel, onConfirm, onCanc
     return () => before?.focus?.();
   }, []);
 
+  useModalKeys((event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onCancel();
+    } else if (event.key === "Tab") {
+      keepFocusInside(event, ref.current);
+    }
+  });
+
+  // A press anywhere outside the dialog cancels, as in the menus.
+  const cancel = useEffectEvent(onCancel);
+  useEffect(() => {
+    const cancelOnPressOutside = (event: MouseEvent) => {
+      if (!ref.current?.contains(event.target as Node)) cancel();
+    };
+    document.addEventListener("mousedown", cancelOnPressOutside);
+    return () => document.removeEventListener("mousedown", cancelOnPressOutside);
+  }, []);
+
   return (
-    <div className={styles.backdrop} onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
+    <div className={styles.backdrop}>
       <div
         ref={ref}
         className={styles.dialog}
@@ -31,14 +50,6 @@ export function ConfirmDialog({ title, children, confirmLabel, onConfirm, onCanc
         aria-modal="true"
         aria-labelledby="confirm-title"
         aria-describedby="confirm-body"
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            e.preventDefault();
-            onCancel();
-          } else if (e.key === "Tab") {
-            keepFocusInside(e, ref.current);
-          }
-        }}
       >
         <h2 id="confirm-title" className={styles.title}>
           {title}

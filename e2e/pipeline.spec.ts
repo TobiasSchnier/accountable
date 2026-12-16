@@ -3,13 +3,16 @@ import { test, expect, apiCreate, dragTo, euros, fillForm, row, save, todayText,
 
 const column = (page: Page, stage: string) => page.locator(`section[data-stage="${stage}"]`);
 const card = (page: Page, name: string) => page.locator("[data-deal-id]", { hasText: name });
-const cardNames = (page: Page, stage: string) => column(page, stage).locator("[data-deal-id] > div:nth-child(2)").allInnerTexts();
+const cardNames = (page: Page, stage: string) =>
+  column(page, stage).locator("[data-deal-id] > div:nth-child(2)").allInnerTexts();
 const amount = async (page: Page, testId: string, stage?: string) =>
   euros(await (stage ? column(page, stage) : page).getByTestId(testId).innerText());
 
 async function makeDeal(page: Page, stage: string, value = 10_000, withContact = false) {
   const org = await apiCreate(page, "/organizations", { name: uniqueName("Board Org") });
-  const contact = withContact ? await apiCreate(page, "/contacts", { name: uniqueName("Board Person"), organization_id: org.id }) : null;
+  const contact = withContact
+    ? await apiCreate(page, "/contacts", { name: uniqueName("Board Person"), organization_id: org.id })
+    : null;
   const deal = await apiCreate(page, "/deals", {
     name: uniqueName(`${stage} card`),
     organization_id: org.id,
@@ -26,7 +29,9 @@ async function drag(page: Page, name: string, toStage: string, where: "top" | "c
   await dragTo(page, card(page, name), column(page, toStage).getByTestId("column-cards"), where);
 }
 
-test("drag a card to another column: stage, probability and totals change at once and after a reload", async ({ page }) => {
+test("drag a card to another column: stage, probability and totals change at once and after a reload", async ({
+  page,
+}) => {
   const { deal } = await makeDeal(page, "Proposal", 10_000);
   await page.goto("/pipeline");
   await expect(card(page, deal.name)).toBeVisible();
@@ -106,11 +111,17 @@ test("dropping in Lost sets today's date", async ({ page }) => {
   await expect(column(page, "Lost").locator("[data-deal-id]", { hasText: deal.name })).toContainText(todayText());
 });
 
-test("a card held in the gap between two columns stays where it was, and the board doesn't scroll", async ({ page }) => {
+test("a card held in the gap between two columns stays where it was, and the board doesn't scroll", async ({
+  page,
+}) => {
   const { deal } = await makeDeal(page, "Negotiation");
   await page.goto("/pipeline");
   await card(page, deal.name).scrollIntoViewIfNeeded();
-  const scrollLeft = () => page.locator("section[data-stage]").first().evaluate((el) => el.closest("[class*=boardScroll]")!.scrollLeft);
+  const scrollLeft = () =>
+    page
+      .locator("section[data-stage]")
+      .first()
+      .evaluate((el) => el.closest("[class*=boardScroll]")!.scrollLeft);
   const from = (await card(page, deal.name).boundingBox())!;
   const won = (await column(page, "Won").getByTestId("column-cards").boundingBox())!;
   const lost = (await column(page, "Lost").boundingBox())!;

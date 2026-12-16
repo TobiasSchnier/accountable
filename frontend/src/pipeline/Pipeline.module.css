@@ -55,12 +55,24 @@
   filter: saturate(1.25) brightness(0.97);
 }
 
-.colNew { background: rgba(207, 232, 240, 0.6); }
-.colQualified { background: rgba(140, 201, 222, 0.3); }
-.colProposal { background: rgba(74, 168, 200, 0.3); }
-.colNegotiation { background: rgba(17, 138, 178, 0.3); }
-.colWon { background: rgba(6, 214, 160, 0.3); }
-.colLost { background: #e2e8ea; }
+.colNew {
+  background: rgba(207, 232, 240, 0.6);
+}
+.colQualified {
+  background: rgba(140, 201, 222, 0.3);
+}
+.colProposal {
+  background: rgba(74, 168, 200, 0.3);
+}
+.colNegotiation {
+  background: rgba(17, 138, 178, 0.3);
+}
+.colWon {
+  background: rgba(6, 214, 160, 0.3);
+}
+.colLost {
+  background: #e2e8ea;
+}
 
 .columnHead {
   padding: 14px 14px 12px;

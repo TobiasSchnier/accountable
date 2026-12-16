@@ -299,6 +299,7 @@ Styling uses CSS modules with the brand tokens as CSS variables.
   - `npm run dev` starts both servers.
   - `npm run seed` deletes the database and fills it with new sample data. If the app is running, refresh the browser afterwards.
   - `npm test` runs every suite in turn, even after one fails (the frontend typecheck, Vitest, pytest and Playwright), prints a PASS/FAIL summary and fails if any suite failed. `npm run test:unit`, `npm run test:api` and `npm run test:e2e` run one suite.
+  - `npm run check` runs every check in turn, even after one fails, prints a PASS/FAIL summary and fails if any failed: Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend and the end-to-end tests, ruff format and ruff check for the backend, a cyclomatic complexity of at most 15 per function (ESLint's `complexity`, ruff's C901), tsc and ty for types, gitleaks over the files (allowing only the git-ignored `.env`) and over the history of every branch, then the suites of `npm test`. Vitest and pytest each fail below 80% coverage of lines, statements, functions and branches. `npm run check:quick` leaves out the end-to-end tests. `npm run format` fixes the formatting with Prettier and ruff format.
 
 ### API
 
@@ -354,5 +355,5 @@ The seed script is in `backend/` and run by `npm run seed`. It uses a fixed rand
   - every rule in section 3: stage probabilities, close dates, customer promotion, the hand-set probability, reopening and its cleared close date, card order after moves, the delete rules and delete-preview counts, and timelines including deal activities on the main contact
   - every dashboard figure, against a small fixed data set
   - validation errors
-- **Frontend (Vitest):** date and money formatting, late and overdue checks, client-side search and sort, and the form validation.
+- **Frontend (Vitest):** date and money formatting, late and overdue checks, client-side search and sort, the form validation, and the screens and shared components, with at least 80% coverage.
 - **End to end (Playwright with Chrome):** these start the app on its own ports with its own database. They cover: a smoke test of the sample data, the fonts, and refresh and back on every address; create, search, sort, edit and delete for each table, with checks after a reload; the status filter; dragging between and within columns, with totals and a reload; adding a deal in a column; logging an activity and seeing it on both timelines; marking a follow-up done from the dashboard; the dashboard figures changing after a deal is won; and the reset command. Each test also fails if the browser console shows an error.

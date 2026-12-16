@@ -17,7 +17,12 @@ export function Column({ stage, deals, onAdd }: Props) {
   const headingId = `column-${stage}`;
 
   return (
-    <section ref={setNodeRef} className={`${styles.column} ${styles[`col${stage}`]} ${isOver ? styles.over : ""}`} aria-labelledby={headingId} data-stage={stage}>
+    <section
+      ref={setNodeRef}
+      className={`${styles.column} ${styles[`col${stage}`]} ${isOver ? styles.over : ""}`}
+      aria-labelledby={headingId}
+      data-stage={stage}
+    >
       <header className={styles.columnHead}>
         <div className={styles.columnRow}>
           <h2 id={headingId} className={styles.columnName}>

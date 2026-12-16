@@ -4,13 +4,13 @@ from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import Connection, delete, insert, or_, select, update
+from sqlalchemy import Connection, delete, or_, select, update
 
-from backend.crm.deals import get_deal, now
 from backend.crm.contacts import get_contact
+from backend.crm.deals import get_deal, now
 from backend.crm.schemas import ActivityIn, ActivityRow, ActivityUpdate, DonePatch, FieldErrors, TimelineEntry
 from backend.crm.tables import activities, contacts, deals
-from backend.db import get_engine
+from backend.db import get_engine, insert_row
 
 router = APIRouter(tags=["activities"])
 
@@ -56,11 +56,11 @@ def log_activity(body: ActivityIn):
     with get_engine().begin() as conn:
         if body.contact_id is not None:
             get_contact(conn, body.contact_id)
-        else:
+        elif body.deal_id is not None:
             get_deal(conn, body.deal_id)
         values = body.model_dump()
         values["occurred_at"] = local_time(values["occurred_at"] or now())
-        new_id = conn.execute(insert(activities).values(**values)).inserted_primary_key[0]
+        new_id = insert_row(conn, activities, **values)
         return get_activity(conn, new_id)
 
 

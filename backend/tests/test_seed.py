@@ -1,9 +1,10 @@
 """The sample data's counts and promises (spec section 7), and seeding on start-up."""
 
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
 
 import pytest
+import time_machine
 from fastapi.testclient import TestClient
 from sqlalchemy import insert, select, text
 
@@ -154,9 +155,6 @@ def test_the_dashboard_is_full_from_the_sample_data(db_file):
 
 @pytest.mark.parametrize("moment", ["2027-01-01T00:02", "2027-03-31T23:50", "2028-02-29T12:00"])
 def test_the_promises_hold_on_other_days(db_file, moment):
-    import time_machine
-    from datetime import datetime
-
     when = datetime.fromisoformat(moment).astimezone()
     with time_machine.travel(when, tick=False):
         seed.seed()

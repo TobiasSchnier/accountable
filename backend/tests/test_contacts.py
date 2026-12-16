@@ -25,7 +25,7 @@ def test_list_includes_organization_name(client, make):
 
 
 def test_one_contact_includes_the_deals_they_lead(client, make):
-    deal, contact = make.deal_with_contact(name="Rollout")
+    _deal, contact = make.deal_with_contact(name="Rollout")
     make.deal(name="Someone else's")
     detail = client.get(f"/api/contacts/{contact['id']}").json()
     assert [d["name"] for d in detail["deals"]] == ["Rollout"]

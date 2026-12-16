@@ -12,7 +12,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands today.
 - `docs/STANDARDS.md`: the coding standards. Follow them in every change
 - `docs/STATUS.md`: what's done so far
 
-A change that alters the product updates `docs/spec.md` on its branch, so the spec stays true once the change is merged.
+A change that alters the product updates `docs/spec.md` on its branch, so the spec stays true once the change is merged. That includes what you decide during the build: anything a user would notice that the spec doesn't say yet, and any departure from the intent or plan, goes into the spec, not only into `docs/STATUS.md`. Don't write that something is unchanged unless you checked it.
 
 Update `docs/STATUS.md` when you finish a piece of work
 

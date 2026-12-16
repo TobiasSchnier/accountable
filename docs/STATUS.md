@@ -159,3 +159,30 @@ After the fixes, `npm test` passes: 150 pytest, 49 Vitest and 38 Playwright test
 - Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`. `docs/spec.md`: the Colors table now says light-mode inputs are white, as they already were.
 
 `npm run check` passes: 11 of 11 steps, 456 Vitest (98.6% statements), 150 pytest and 44 Playwright tests.
+
+## Review against `docs/REVIEW.md` (16.12.2026)
+
+Found in the review of the `dark-mode` branch against `main`. Nothing Important.
+
+1. In dark mode the probability bar on New cards is barely visible: `#0E3A49` on its `#10262E` track is about 1.3:1. That is lower than the Won bar, which was changed to Sea Green for being too deep (`DealCard.tsx`).
+2. Hovering the keyboard-selected day in the date picker turns it solid Sea Green, so it looks selected. This happens in both modes (`global.css`).
+3. Light mode changed in more places than the docs say: on hover, the date picker's month arrows (now Midnight) and time list (`#EEF3F4`) differ from before, as does the keyboard-selected day (finding 2). The intent says light mode is unchanged apart from the switch, `docs/spec.md` says "Light mode is unchanged", and the entry above names only two hover states.
+4. The Won bar in Sea Green in both modes is recorded only above, not in `docs/spec.md`.
+5. Nits: `theme.test.ts` assumes the app stores one key (`localStorage.key(0)`), and `ModeSwitch.test.tsx` checks the tooltip's `data-tip` attribute.
+
+Fixes: not made yet.
+
+## Harness: improve after dark mode (16.12.2026)
+
+Run before the review fixes above. Nothing records what the person corrected or what the checks caught during the build: the branch has one `Build: dark mode` commit, and the entry above lists only the final result.
+
+- Happened twice, so corrected: a decision made during the build was written in `docs/STATUS.md` but not in `docs/spec.md` (in the MVP, the typed close date rule; here, the Won bar and the date picker's light-mode changes, with the spec saying light mode is unchanged). `AGENTS.md` now says such decisions and departures go into the spec, and not to call something unchanged without checking. `docs/REVIEW.md` has the reviewer check this change's STATUS entry against the spec.
+- `docs/IMPROVE.md`: says where to find what went wrong and where earlier rounds are recorded, and adds a step to record the mistakes seen only once.
+- Nothing else in the harness was out of date.
+
+Seen once so far, to watch for:
+
+- A fix made in one place but not in others with the same cause (the Won bar fixed, the New bar left).
+- Contrast is checked only for text. `tokens.test.ts` doesn't check bars and other shapes against what they sit on (3:1). If this happens again, add a check for it.
+- A selector widened to beat a library's specificity also caught a state it wasn't meant for (the keyboard-selected day).
+- Tests that check how something is built rather than what it does (`localStorage.key(0)`, `data-tip`).

@@ -10,7 +10,7 @@ Make a separate pass over every change for each of these:
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Follows STANDARDS.md:** the change meets the coding standards in `docs/STANDARDS.md`.
 - **Matches spec.md and plan.md:** the change does what `docs/spec.md` and its own `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra.
-- **Code spec.md doesn't describe:** flag any behavior in the code that `docs/spec.md` doesn't describe, so either the spec is updated or the code is taken out.
+- **Code spec.md doesn't describe:** flag any behavior in the code that `docs/spec.md` doesn't describe, so either the spec is updated or the code is taken out. Check each decision and departure that this change's `docs/STATUS.md` entry records against the spec too.
 
 ## Important
 

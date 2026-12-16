@@ -8,6 +8,7 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
+- **Follows STANDARDS.md:** the change meets the coding standards in `docs/STANDARDS.md`.
 - **Matches spec.md and plan.md:** the change does what `docs/spec.md` and its own `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra.
 - **Code spec.md doesn't describe:** flag any behavior in the code that `docs/spec.md` doesn't describe, so either the spec is updated or the code is taken out.
 

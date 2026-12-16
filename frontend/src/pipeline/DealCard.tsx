@@ -12,7 +12,8 @@ const METER: Record<Deal["stage"], string> = {
   Qualified: "var(--stage-qualified)",
   Proposal: "var(--stage-proposal)",
   Negotiation: "var(--stage-negotiation)",
-  Won: "var(--stage-won)",
+  // Sea Green in both modes: the dark Won fill is too deep to read as a thin bar on a black card.
+  Won: "var(--green)",
   Lost: "var(--stage-lost)",
 };
 

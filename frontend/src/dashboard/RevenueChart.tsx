@@ -6,7 +6,7 @@ import { ChartTooltip } from "./ChartTooltip";
 import type { MonthFigures } from "./queries";
 import styles from "./Dashboard.module.css";
 
-const AXIS = { fontSize: 10.5, fill: "#4E6B76", fontFamily: "JetBrains Mono, monospace" };
+const AXIS = { fontSize: 10.5, fill: "var(--muted)", fontFamily: "JetBrains Mono, monospace" };
 
 /** Revenue won per month over the last 12 months: a Sea Green line with the one gradient under it. */
 export function RevenueChart({ months }: { months: MonthFigures[] }) {
@@ -42,11 +42,11 @@ export function RevenueChart({ months }: { months: MonthFigures[] }) {
         >
           <defs>
             <linearGradient id="revenueFill" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#06D6A0" stopOpacity={0.28} />
-              <stop offset="1" stopColor="#06D6A0" stopOpacity={0.02} />
+              <stop offset="0" stopColor="var(--green)" stopOpacity={0.28} />
+              <stop offset="1" stopColor="var(--green)" stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="#E3EAEC" />
+          <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis
             dataKey="month"
             tickFormatter={formatMonth}
@@ -65,7 +65,7 @@ export function RevenueChart({ months }: { months: MonthFigures[] }) {
             tickCount={5}
           />
           <Tooltip
-            cursor={{ stroke: "#B9C8CD", strokeDasharray: "3 3" }}
+            cursor={{ stroke: "var(--tick)", strokeDasharray: "3 3" }}
             content={({ active, payload }) => {
               const m = payload?.[0]?.payload as MonthFigures | undefined;
               return m ? (
@@ -80,10 +80,10 @@ export function RevenueChart({ months }: { months: MonthFigures[] }) {
           <Area
             type="linear"
             dataKey="revenue"
-            stroke="#06D6A0"
+            stroke="var(--green)"
             strokeWidth={3}
             fill="url(#revenueFill)"
-            activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}
+            activeDot={{ r: 5, stroke: "var(--panel)", strokeWidth: 2 }}
             isAnimationActive={false}
           />
         </AreaChart>

@@ -56,22 +56,22 @@
 }
 
 .colNew {
-  background: rgba(207, 232, 240, 0.6);
+  background: var(--column-new);
 }
 .colQualified {
-  background: rgba(140, 201, 222, 0.3);
+  background: var(--column-qualified);
 }
 .colProposal {
-  background: rgba(74, 168, 200, 0.3);
+  background: var(--column-proposal);
 }
 .colNegotiation {
-  background: rgba(17, 138, 178, 0.3);
+  background: var(--column-negotiation);
 }
 .colWon {
-  background: rgba(6, 214, 160, 0.3);
+  background: var(--column-won);
 }
 .colLost {
-  background: #e2e8ea;
+  background: var(--column-lost);
 }
 
 .columnHead {
@@ -93,7 +93,7 @@
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--column-pill);
   border-radius: 8px;
   padding: 1px 8px;
 }
@@ -123,7 +123,7 @@
 }
 
 .card {
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-card);
   padding: 12px;
   box-shadow: var(--shadow-card);
@@ -134,7 +134,7 @@
 }
 
 .card:hover {
-  box-shadow: 0 2px 8px rgba(7, 59, 76, 0.12);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .card:focus-visible {
@@ -144,7 +144,7 @@
 
 .overlay {
   cursor: grabbing;
-  box-shadow: 0 12px 28px rgba(7, 59, 76, 0.22);
+  box-shadow: var(--shadow-lifted);
   /* No rotation: it would widen the card's box and confuse keyboard moves between columns. */
 }
 
@@ -156,7 +156,7 @@
   flex: none;
   height: 132px;
   border-radius: var(--radius-card);
-  background: rgba(7, 59, 76, 0.1);
+  background: var(--drop-slot);
 }
 
 .org {
@@ -243,7 +243,7 @@
   height: 34px;
   border: 0;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--column-button);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -255,5 +255,5 @@
 }
 
 .add:hover {
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--column-button-hover);
 }

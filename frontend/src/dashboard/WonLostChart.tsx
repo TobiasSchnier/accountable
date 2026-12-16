@@ -6,7 +6,7 @@ import { ChartTooltip } from "./ChartTooltip";
 import type { MonthFigures } from "./queries";
 import styles from "./Dashboard.module.css";
 
-const AXIS = { fontSize: 10.5, fill: "#4E6B76", fontFamily: "JetBrains Mono, monospace" };
+const AXIS = { fontSize: 10.5, fill: "var(--muted)", fontFamily: "JetBrains Mono, monospace" };
 
 /** The number of deals won and lost each month, side by side. */
 export function WonLostChart({ months }: { months: MonthFigures[] }) {
@@ -44,7 +44,7 @@ export function WonLostChart({ months }: { months: MonthFigures[] }) {
           barGap={2}
           barCategoryGap="22%"
         >
-          <CartesianGrid vertical={false} stroke="#E3EAEC" />
+          <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis
             dataKey="month"
             tickFormatter={(month: string) => format(parseDate(month), "MMMMM")}
@@ -55,7 +55,7 @@ export function WonLostChart({ months }: { months: MonthFigures[] }) {
           />
           <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
           <Tooltip
-            cursor={{ fill: "rgba(7, 59, 76, 0.05)" }}
+            cursor={{ fill: "var(--chart-cursor)" }}
             content={({ active, payload }) => {
               const m = payload?.[0]?.payload as MonthFigures | undefined;
               return m ? (
@@ -63,11 +63,18 @@ export function WonLostChart({ months }: { months: MonthFigures[] }) {
               ) : null;
             }}
           />
-          <Bar dataKey="won" name="Won" fill="#06D6A0" radius={[3, 3, 0, 0]} maxBarSize={9} isAnimationActive={false} />
+          <Bar
+            dataKey="won"
+            name="Won"
+            fill="var(--green)"
+            radius={[3, 3, 0, 0]}
+            maxBarSize={9}
+            isAnimationActive={false}
+          />
           <Bar
             dataKey="lost"
             name="Lost"
-            fill="#C9D3D6"
+            fill="var(--stage-lost)"
             radius={[3, 3, 0, 0]}
             maxBarSize={9}
             isAnimationActive={false}

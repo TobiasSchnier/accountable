@@ -48,3 +48,10 @@ test("it shows the wordmark, the tagline and today's date day first", () => {
   expect(screen.getByText("Sales, accounted for.")).toBeInTheDocument();
   expect(screen.getByText("13.12.2026")).toBeInTheDocument();
 });
+
+test("it shows the Dark mode switch below today's date", () => {
+  renderAt("/");
+  const today = screen.getByText("Today");
+  const toggle = screen.getByRole("switch", { name: "Dark mode" });
+  expect(today.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});

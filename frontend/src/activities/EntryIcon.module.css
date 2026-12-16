@@ -8,17 +8,17 @@
 }
 
 .call {
-  background: #fff1d6;
+  background: var(--call-tint);
   color: var(--marigold-text);
 }
 
 .email {
-  background: #ddf0f6;
+  background: var(--email-tint);
   color: var(--cerulean-text);
 }
 
 .note {
-  background: #fde6de;
+  background: var(--note-tint);
   color: var(--coral-text);
 }
 

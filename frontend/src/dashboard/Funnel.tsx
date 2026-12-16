@@ -4,20 +4,20 @@ import { Panel } from "../ui/Panel";
 import type { FunnelStage } from "./queries";
 
 const FILL = {
-  New: "#CFE8F0",
-  Qualified: "#8CC9DE",
-  Proposal: "#4AA8C8",
-  Negotiation: "#118AB2",
-  Won: "#06D6A0",
-  Lost: "#C9D3D6",
+  New: "var(--stage-new)",
+  Qualified: "var(--stage-qualified)",
+  Proposal: "var(--stage-proposal)",
+  Negotiation: "var(--stage-negotiation)",
+  Won: "var(--stage-won)",
+  Lost: "var(--stage-lost)",
 };
 const INK = {
-  New: "#073B4C",
-  Qualified: "#073B4C",
-  Proposal: "#073B4C",
-  Negotiation: "#FFFFFF",
-  Won: "#073B4C",
-  Lost: "#073B4C",
+  New: "var(--ink)",
+  Qualified: "var(--ink)",
+  Proposal: "var(--ink)",
+  Negotiation: "var(--on-fill)",
+  Won: "var(--stage-won-ink)",
+  Lost: "var(--ink)",
 };
 
 /**
@@ -89,13 +89,13 @@ export function Funnel({ funnel }: { funnel: FunnelStage[] }) {
               >
                 {formatAmountShort(f.value)}
               </text>
-              <text x={x0 + 2} y={16} fontFamily="Instrument Sans" fontSize={13} fontWeight={600} fill="#073B4C">
+              <text x={x0 + 2} y={16} fontFamily="Instrument Sans" fontSize={13} fontWeight={600} fill="var(--ink)">
                 {f.stage}
               </text>
-              <text x={x0 + 2} y={32} fontFamily="JetBrains Mono" fontSize={11.5} fill="#4E6B76">
+              <text x={x0 + 2} y={32} fontFamily="JetBrains Mono" fontSize={11.5} fill="var(--muted)">
                 {dealCount(f.count)}
               </text>
-              <text x={x0 + 2} y={height - 6} fontFamily="JetBrains Mono" fontSize={11.5} fill="#4E6B76">
+              <text x={x0 + 2} y={height - 6} fontFamily="JetBrains Mono" fontSize={11.5} fill="var(--muted)">
                 {i === 0 ? "open and won" : f.share === null ? "" : `${f.share}% of ${funnel[i - 1].stage}`}
               </text>
             </g>

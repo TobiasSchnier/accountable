@@ -29,7 +29,7 @@
 }
 
 .types .on {
-  background: #fff;
+  background: var(--panel);
   color: var(--ink);
   font-weight: 600;
   box-shadow: var(--shadow-card);

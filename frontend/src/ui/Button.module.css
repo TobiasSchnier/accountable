@@ -23,11 +23,11 @@
 
 .primary {
   background: var(--green);
-  color: var(--ink);
+  color: var(--on-bright);
 }
 
 .primary:hover:not(:disabled) {
-  background: #05c493;
+  background: var(--green-hover);
 }
 
 .secondary {
@@ -36,17 +36,17 @@
 }
 
 .secondary:hover:not(:disabled) {
-  background: #e2eaec;
+  background: var(--soft-hover);
 }
 
 .danger {
   background: var(--raspberry);
-  color: #fff;
+  color: var(--on-fill);
   font-weight: 700;
 }
 
 .danger:hover:not(:disabled) {
-  background: #e23a62;
+  background: var(--raspberry-hover);
 }
 
 .ghost {
@@ -90,8 +90,8 @@
   transform: translateX(-50%);
   padding: 4px 8px;
   border-radius: 6px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--inverse);
+  color: var(--on-inverse);
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;

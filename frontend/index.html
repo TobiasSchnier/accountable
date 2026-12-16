@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
     <title>Accountable</title>
+    <script>
+      // Applies a saved dark mode before the page is drawn, so light mode never flashes (spec concern 14).
+      // The key and the two attributes are the same as in src/theme.ts.
+      try {
+        if (localStorage.getItem("accountable-mode") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.documentElement.style.colorScheme = "dark";
+        }
+      } catch {
+        // Storage can't be read: light mode.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

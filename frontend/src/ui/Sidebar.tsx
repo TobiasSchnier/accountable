@@ -1,6 +1,7 @@
 import { NavLink } from "react-router";
 import { Building2, Kanban, Briefcase, LayoutDashboard, Users } from "lucide-react";
 import { formatDate, todayISO } from "../format";
+import { ModeSwitch } from "./ModeSwitch";
 import styles from "./Sidebar.module.css";
 
 const SECTIONS = [
@@ -40,6 +41,7 @@ export function Sidebar() {
         <div className={styles.todayLabel}>Today</div>
         <div className={styles.todayValue}>{formatDate(todayISO())}</div>
       </div>
+      <ModeSwitch />
     </aside>
   );
 }

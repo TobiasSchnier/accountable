@@ -146,3 +146,16 @@ After the fixes, `npm test` passes: 150 pytest, 49 Vitest and 38 Playwright test
 ## Harness: improving it (16.12.2026)
 
 - `docs/IMPROVE.md` holds the steps for improving the harness at Deploy, after the review fixes and before the merge. AGENTS.md points to it.
+
+## Dark mode (16.12.2026)
+
+- A sun and moon switch under the date panel in the sidebar ("Dark mode", `role="switch"`) changes mode on every page. The choice is kept in local storage under `accountable-mode`; an inline script in `index.html` applies it, with `color-scheme`, before the page is drawn. Light mode stays the default. `frontend/src/theme.ts` reads, saves and applies the mode.
+- Every color is now a token in `tokens.css`, with a `:root[data-theme="dark"]` block that defines the same color tokens. New tokens cover what used to be written in place: white on fills, the inverse surface of toasts and tooltips, the backdrops, the pipeline's column tints, pills and buttons, button hover shades, the soft greys, the timeline icon tints, the select chevron, the contact status badges and the shadows. The charts use `var(--token)` in their Recharts and SVG props, which Chrome resolves, so no hook was needed.
+- The date picker's own states (hover, selected, keyboard-selected, disabled, outside the month, the time list) are restyled from tokens. The library's hover rules used to win over ours, so hovering a day showed its grey `#F0F0F0` and hovering the selected day its blue. They now show the brand's soft fill and Sea Green. Those two hover states are the only intended light-mode change besides the switch.
+- The probability bar on Won cards uses Sea Green in both modes (same value as before in light mode), because the dark Won fill is too deep to see as a thin bar on black.
+- Tests: `tokens.test.ts` fails if any file under `frontend/src` other than `tokens.css` holds a color value, if the two modes define different color tokens, or if a text and background pair drops below 4.5:1 in either mode. `theme.test.ts`, `ModeSwitch.test.tsx` and the sidebar test cover the switch; `e2e/mode.spec.ts` covers light by default, dark on every section, the form panel and confirm dialog, the chart axis color, the reload, the inline script on its own (with the app's JavaScript blocked), back to light, and the keyboard.
+- Light mode was checked against screenshots taken before the change (every address and record page, the deal form, the date picker, a confirm dialog and a chart tooltip, at 1440x900 with zero tolerance). After the token migration there was no pixel difference. With the switch added, only the bottom of the sidebar changes, plus antialiasing of one "+" icon on the pipeline (at most 10 of 255 in one channel), which goes away without the switch.
+- Known, not changed: Midnight on the light Proposal fill is 4.44:1, just under 4.5:1. It predates dark mode, and light mode isn't meant to change. The contrast test names it as the one light-mode exception.
+- Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`. `docs/spec.md`: the Colors table now says light-mode inputs are white, as they already were.
+
+`npm run check` passes: 11 of 11 steps, 456 Vitest (98.6% statements), 150 pytest and 44 Playwright tests.

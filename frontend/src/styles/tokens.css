@@ -1,23 +1,40 @@
+/*
+ * Every color in the app is defined here, once for light mode (:root) and once for dark mode
+ * (:root[data-theme="dark"]). Both blocks define the same color tokens; tokens.test.ts checks it.
+ */
 :root {
   /* Surfaces */
   --page: #f0f4f5;
   --panel: #ffffff;
   --soft: #eef3f4;
+  --soft-hover: #e2eaec;
+  --hover-faint: #f7fafa;
   --line: #e3eaec;
   --tick: #b9c8cd;
+  --input: #ffffff;
+  --input-line: #d3dee1;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234E6B76' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Ink */
   --ink: #073b4c;
   --muted: #4e6b76;
+  --ink-faint: #9db0b6;
+  --on-fill: #ffffff;
+  --on-bright: #073b4c;
+  --inverse: #073b4c;
+  --on-inverse: #ffffff;
 
   /* Brand colors, as fills */
   --green: #06d6a0;
+  --green-hover: #05c493;
   --marigold: #ffc145;
   --coral: #f78c6b;
   --cerulean: #118ab2;
   --raspberry: #ef476f;
+  --raspberry-hover: #e23a62;
+  --error-fill: #b8234a;
 
-  /* Darker variants for small text (4.5:1 or more on white and the page) */
+  /* Text colors for small text (4.5:1 or more on the panel and the page) */
   --green-text: #037a5c;
   --marigold-text: #7a5200;
   --coral-text: #a8432a;
@@ -28,22 +45,55 @@
   --green-tint: #ddf8f0;
   --raspberry-tint: #fdecf0;
   --marigold-tint: #fff4dc;
+  --call-tint: #fff1d6;
+  --email-tint: #ddf0f6;
+  --note-tint: #fde6de;
 
-  /* Stage fills */
+  /* Stage fills, and the text on Won */
   --stage-new: #cfe8f0;
   --stage-qualified: #8cc9de;
   --stage-proposal: #4aa8c8;
   --stage-negotiation: #118ab2;
   --stage-won: #06d6a0;
+  --stage-won-ink: #073b4c;
   --stage-lost: #c9d3d6;
+
+  /* Contact status badges: fill and text */
+  --status-lead: #f78c6b;
+  --status-lead-ink: #073b4c;
+  --status-qualified: #ffc145;
+  --status-qualified-ink: #073b4c;
+  --status-customer: #06d6a0;
+  --status-customer-ink: #073b4c;
+
+  /* Pipeline columns */
+  --column-new: rgba(207, 232, 240, 0.6);
+  --column-qualified: rgba(140, 201, 222, 0.3);
+  --column-proposal: rgba(74, 168, 200, 0.3);
+  --column-negotiation: rgba(17, 138, 178, 0.3);
+  --column-won: rgba(6, 214, 160, 0.3);
+  --column-lost: #e2e8ea;
+  --column-pill: rgba(255, 255, 255, 0.7);
+  --column-button: rgba(255, 255, 255, 0.6);
+  --column-button-hover: rgba(255, 255, 255, 0.9);
+  --drop-slot: rgba(7, 59, 76, 0.1);
+
+  /* Overlays */
+  --scrim: rgba(7, 59, 76, 0.22);
+  --scrim-strong: rgba(7, 59, 76, 0.28);
+  --chart-cursor: rgba(7, 59, 76, 0.05);
+
+  /* Shadows */
+  --shadow-panel: 0 1px 3px rgba(7, 59, 76, 0.04);
+  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.07);
+  --shadow-card-hover: 0 2px 8px rgba(7, 59, 76, 0.12);
+  --shadow-lifted: 0 12px 28px rgba(7, 59, 76, 0.22);
+  --shadow-raised: 0 10px 30px rgba(7, 59, 76, 0.18);
 
   /* Shape */
   --radius-panel: 14px;
   --radius-card: 10px;
   --radius-control: 8px;
-  --shadow-panel: 0 1px 3px rgba(7, 59, 76, 0.04);
-  --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.07);
-  --shadow-raised: 0 10px 30px rgba(7, 59, 76, 0.18);
 
   /* Type */
   --font-sans: "Instrument Sans", system-ui, sans-serif;
@@ -56,4 +106,96 @@
   --text-tile: 30px;
 
   --sidebar-width: 248px;
+}
+
+/* Dark mode: the brand's #04232e page and black panels, with Sea Mist text (spec concern 15). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --page: #04232e;
+  --panel: #000000;
+  --soft: #10262e;
+  --soft-hover: #18333d;
+  --hover-faint: #0a1a20;
+  --line: #1c3640;
+  --tick: #4a646e;
+  --input: #10262e;
+  --input-line: #2a4651;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238FA6AD' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Ink */
+  --ink: #cdd8db;
+  --muted: #8fa6ad;
+  --ink-faint: #56707a;
+  --on-fill: #ffffff;
+  --on-bright: #073b4c;
+  --inverse: #cdd8db;
+  --on-inverse: #073b4c;
+
+  /* Brand colors, as fills */
+  --green: #06d6a0;
+  --green-hover: #33e0b3;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --raspberry-hover: #e23a62;
+  --error-fill: #b8234a;
+
+  /* Text colors for small text (4.5:1 or more on the panel, the page and the dark tints) */
+  --green-text: #3ddbb0;
+  --marigold-text: #ffcf70;
+  --coral-text: #f9a385;
+  --cerulean-text: #5cb8d9;
+  --raspberry-text: #f57d99;
+
+  /* Deep tints */
+  --green-tint: #06302a;
+  --raspberry-tint: #3b1420;
+  --marigold-tint: #33280c;
+  --call-tint: #3d2e0a;
+  --email-tint: #0e3a49;
+  --note-tint: #4a2518;
+
+  /* Stage fills, and the text on Won */
+  --stage-new: #0e3a49;
+  --stage-qualified: #0f4f66;
+  --stage-proposal: #0f5e7a;
+  --stage-negotiation: #118ab2;
+  --stage-won: #0a4a3a;
+  --stage-won-ink: #3ddbb0;
+  --stage-lost: #33464d;
+
+  /* Contact status badges: fill and text */
+  --status-lead: #4a2518;
+  --status-lead-ink: #f9a385;
+  --status-qualified: #3d2e0a;
+  --status-qualified-ink: #ffcf70;
+  --status-customer: #0a4a3a;
+  --status-customer-ink: #3ddbb0;
+
+  /* Pipeline columns */
+  --column-new: #0a2e3a;
+  --column-qualified: #0b3343;
+  --column-proposal: #0b384a;
+  --column-negotiation: #0c3e52;
+  --column-won: #073a33;
+  --column-lost: #16292f;
+  --column-pill: rgba(0, 0, 0, 0.45);
+  --column-button: rgba(0, 0, 0, 0.35);
+  --column-button-hover: rgba(0, 0, 0, 0.6);
+  --drop-slot: rgba(205, 216, 219, 0.1);
+
+  /* Overlays */
+  --scrim: rgba(0, 0, 0, 0.5);
+  --scrim-strong: rgba(0, 0, 0, 0.6);
+  --chart-cursor: rgba(205, 216, 219, 0.06);
+
+  /* Shadows */
+  --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lifted: 0 12px 28px rgba(0, 0, 0, 0.6);
+  --shadow-raised: 0 10px 30px rgba(0, 0, 0, 0.6);
 }

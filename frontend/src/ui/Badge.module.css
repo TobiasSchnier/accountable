@@ -22,24 +22,28 @@
 }
 .stageNegotiation {
   background: var(--stage-negotiation);
-  color: #fff;
+  color: var(--on-fill);
   font-weight: 700;
 }
 .stageWon {
   background: var(--stage-won);
+  color: var(--stage-won-ink);
 }
 .stageLost {
   background: var(--stage-lost);
 }
 
 .statusLead {
-  background: var(--coral);
+  background: var(--status-lead);
+  color: var(--status-lead-ink);
 }
 .statusQualified {
-  background: var(--marigold);
+  background: var(--status-qualified);
+  color: var(--status-qualified-ink);
 }
 .statusCustomer {
-  background: var(--green);
+  background: var(--status-customer);
+  color: var(--status-customer-ink);
 }
 
 .late {

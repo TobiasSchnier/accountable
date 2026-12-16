@@ -4,7 +4,7 @@
   z-index: 60;
   display: grid;
   place-items: center;
-  background: rgba(7, 59, 76, 0.28);
+  background: var(--scrim-strong);
   animation: fade 0.15s ease-out;
 }
 

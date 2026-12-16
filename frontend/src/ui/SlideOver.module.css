@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.22);
+  background: var(--scrim);
   z-index: 50;
   display: flex;
   justify-content: flex-end;
@@ -67,7 +67,7 @@
   font-size: 11px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: #fff;
+  background: var(--panel);
 }
 
 .buttons {
@@ -76,7 +76,7 @@
 }
 
 .buttons button:first-child {
-  background: #fff;
+  background: var(--panel);
 }
 
 @keyframes fade {

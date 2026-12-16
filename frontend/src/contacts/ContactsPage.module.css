@@ -43,5 +43,5 @@
 }
 
 .active .count {
-  background: #fff;
+  background: var(--panel);
 }

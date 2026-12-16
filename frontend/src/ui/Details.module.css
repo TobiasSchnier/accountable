@@ -58,7 +58,7 @@
 }
 
 .linkedRow:hover {
-  background: #f7fafa;
+  background: var(--hover-faint);
 }
 
 .empty {

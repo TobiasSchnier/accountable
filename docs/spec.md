@@ -263,7 +263,7 @@ In dark mode the Cerulean ramp runs from deep to full, so Negotiation is still t
 
 **Contact status badges:** Lead in Coral, Qualified in Marigold and Customer in Sea Green, each with Midnight text. These are three things side by side, as the brand describes. In dark mode they become deep fills with lightened text: Lead `#4A2518` with `#F9A385`, Qualified `#3D2E0A` with `#FFCF70`, and Customer `#0A4A3A` with `#3DDBB0`.
 
-**Charts** follow the mode: the axis labels use the muted text color, the grid uses the line color, and tooltips sit on the panel color with the text color. The revenue line and the Won bars stay Sea Green in both modes, the Lost bars use the Lost stage fill, and the funnel uses the stage fills above.
+**Charts** follow the mode: the axis labels use the muted text color, the grid uses the line color, and tooltips are drawn like toasts: Midnight with white text in light mode, Sea Mist with Midnight text in dark mode. The revenue line and the Won bars stay Sea Green in both modes, the Lost bars use the Lost stage fill, and the funnel uses the stage fills above.
 
 The brand's rules apply throughout: no border on one edge of a panel, no line across the top of the page, and at most one gradient, the light fill under the revenue line.
 
@@ -273,7 +273,7 @@ The brand's rules apply throughout: no border on one edge of a panel, no line ac
 - Badges: pills with 12 px semibold text.
 - Empty states: a single plain sentence and an action button, with no illustrations.
 - Toasts in the bottom right for saves, deletes and errors, written in plain words such as "Deal saved." and "Couldn't save the deal. Try again." They have no close button and let clicks through to whatever is under them. A toast is Midnight with white text in light mode and Sea Mist with Midnight text in dark mode. An error toast is `#B8234A` with white text in both.
-- Form panels, confirm dialogs, menus, tooltips and the date picker take the panel color, text colors and lines of the current mode, and the backdrop behind a panel or dialog darkens the page in both modes.
+- Form panels, confirm dialogs, menus and the date picker take the panel color, text colors and lines of the current mode, and the backdrop behind a panel or dialog darkens the page in both modes.
 
 ### Formats
 

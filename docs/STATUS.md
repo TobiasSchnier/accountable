@@ -35,6 +35,7 @@ The data lives in `data/accountable.db`. The tests use databases of their own, s
 - Phase 9 finish and check: the MVP is complete. What was checked is below.
 - `npm test` now runs every suite through `scripts/test.mjs` and fails if any fails; stray `.only` markers fail the run. Documented in `AGENTS.md`.
 - Second pass against the mockup (Playwright, 1440x900, panel boxes measured in both): KPI figures 30 px at normal line height, panel headings 20 px tall, follow-up tick 18 px so titles fit on one line, slimmer stage badges in Recent activity, revenue line 3 px wide with the mockup's plot margins, won/lost chart 198 px tall, and the pipeline board 100vh - 132px tall like the mockup. Panels now line up within 4 px.
+- Harness, repo as memory: `docs/intent.md` and `docs/plan.md` moved to `docs/changes/mvp/`. `docs/spec.md` now describes the whole product as it stands, with the problem statement and the scope it used to take from the intent. Its section and concern numbers are unchanged, since code comments cite them. `AGENTS.md` says to read the spec first and only the current branch's folder in `docs/changes/`, and `docs/REVIEW.md` flags code the spec doesn't describe. Earlier entries refer to the old paths.
 
 ## Checked in phase 9 (14.12.2026)
 

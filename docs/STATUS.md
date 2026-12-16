@@ -142,3 +142,7 @@ After the fixes, `npm test` passes: 150 pytest, 49 Vitest and 38 Playwright test
 - `.github/workflows/ci.yml` has one job, `check`, on every push to any branch. It installs gitleaks 8.30.1 (checksum checked) and scans the files and every branch's history first, so a leaked secret fails the run straight away. Then it sets up Node 24 and uv (`astral-sh/setup-uv@v10.4.2`, latest uv), runs `npm ci` and `npm run check` with the runner's Google Chrome. On a failure it uploads `playwright-report/` for 14 days. No secrets; read-only token.
 - With `CI` set, Playwright also writes an HTML report with traces of failed tests (`playwright.config.ts`). Locally it still prints a list only.
 - Tested in a fresh copy of the repo (no `node_modules`, `.venv` or `.env`) with `CI=true`: the gitleaks step, `npm ci` and `npm run check` passed 11 of 11. A made-up token committed and then removed on another branch failed the gitleaks step, and a failing end-to-end test left a report with its trace. Not yet run on GitHub itself: that happens on the first push.
+
+## Harness: improving it (16.12.2026)
+
+- `docs/IMPROVE.md` holds the steps for improving the harness at Deploy, after the review fixes and before the merge. AGENTS.md points to it.

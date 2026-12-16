@@ -16,6 +16,8 @@ A change that alters the product updates `docs/spec.md` on its branch, so the sp
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
+
 ## Checks
 
 Run `npm run check` from the repo root before calling any work done, and fix failures until it passes. It runs Prettier, ESLint, ruff format, ruff check, tsc, ty and gitleaks, then `npm test` with at least 80% unit test coverage, and ends with a PASS/FAIL summary. `npm run check:quick` runs the same without the end-to-end tests, for quick feedback. `npm run format` fixes the formatting. Fix what a check finds instead of loosening its settings; if a rule doesn't suit the project, ask first.

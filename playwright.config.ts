@@ -10,7 +10,8 @@ export default defineConfig({
   // A stray test.only would quietly skip the rest, so it fails the run instead.
   forbidOnly: true,
   retries: 0,
-  reporter: [["list"]],
+  // On CI, also an HTML report with the traces of failed tests, which the workflow uploads when the run fails.
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   timeout: 30_000,
   expect: { timeout: 5_000 },
   use: {

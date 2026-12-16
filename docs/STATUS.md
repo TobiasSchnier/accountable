@@ -186,3 +186,10 @@ Seen once so far, to watch for:
 - Contrast is checked only for text. `tokens.test.ts` doesn't check bars and other shapes against what they sit on (3:1). If this happens again, add a check for it.
 - A selector widened to beat a library's specificity also caught a state it wasn't meant for (the keyboard-selected day).
 - Tests that check how something is built rather than what it does (`localStorage.key(0)`, `data-tip`).
+
+## Fix: smoke test timing out on CI (16.12.2026)
+
+- On GitHub, `back and refresh work on every address` in `e2e/smoke.spec.ts` ran past Playwright's 30-second limit at its last address, `/no-such-page`. The `net::ERR_ABORTED` was the navigation in progress when the test was stopped, not a broken page. The test made about 40 full page loads against the Vite dev server: 8.8 s on a Mac, slower on a runner.
+- It is now one test per address (the five sections, the Customer filter, the not-found page and one record page of each kind), each about 1.3 s locally. Each one opens its address from another page, then checks refresh, back and forward, as before.
+
+`npm run check` passes: 11 of 11 steps, 53 Playwright tests.

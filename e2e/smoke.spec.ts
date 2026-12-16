@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
 
 const SECTIONS = [
@@ -20,38 +21,51 @@ test("opens on the dashboard with sample data, and every nav link opens its sect
   }
 });
 
-test("back and refresh work on every address", async ({ page }) => {
-  const addresses: { path: string; heading: RegExp }[] = SECTIONS.map((s) => ({
-    path: s.path,
-    heading: new RegExp(`^${s.label}`),
-  }));
-  await page.goto("/organizations");
-  await page.getByRole("link", { name: "Halden Logistics" }).click();
-  addresses.push({ path: new URL(page.url()).pathname, heading: /Halden Logistics/ });
-  await page.goto("/contacts");
-  await page.getByRole("link", { name: "Mara Lindqvist" }).click();
-  addresses.push({ path: new URL(page.url()).pathname, heading: /Mara Lindqvist/ });
-  await page.goto("/deals");
-  await page.getByRole("link", { name: "Route planning pilot" }).click();
-  addresses.push({ path: new URL(page.url()).pathname, heading: /Route planning pilot/ });
-  addresses.push({ path: "/contacts?status=Customer", heading: /^Contacts/ });
-  addresses.push({ path: "/no-such-page", heading: /not found/i });
+/** Opens the address from another page, then checks that refresh, back and forward each keep the right page. */
+async function expectBackAndRefresh(page: Page, path: string, heading: RegExp) {
+  const pageTitle = page.getByRole("heading", { level: 1 });
+  const start = path === "/" ? "/pipeline" : "/";
+  await page.goto(start);
+  await expect(pageTitle).toBeVisible();
 
-  await page.goto("/");
-  let previous = "/";
-  for (const { path, heading } of addresses) {
-    await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-    await page.reload();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-    await page.goBack();
-    await expect(page).toHaveURL(previous);
-    await page.goForward();
-    await expect(page).toHaveURL(path);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-    previous = path;
-  }
-});
+  await page.goto(path);
+  await expect(pageTitle).toHaveText(heading);
+  await page.reload();
+  await expect(pageTitle).toHaveText(heading);
+  await page.goBack();
+  await expect(page).toHaveURL(start);
+  await page.goForward();
+  await expect(page).toHaveURL(path);
+  await expect(pageTitle).toHaveText(heading);
+}
+
+// One test per address: together they make about 40 full page loads, too many for one test's time limit on CI.
+const ADDRESSES = [
+  ...SECTIONS.map(({ label, path }) => ({ path, heading: new RegExp(`^${label}`) })),
+  { path: "/contacts?status=Customer", heading: /^Contacts/ },
+  { path: "/no-such-page", heading: /not found/i },
+];
+
+for (const { path, heading } of ADDRESSES) {
+  test(`back and refresh work on ${path}`, async ({ page }) => {
+    await expectBackAndRefresh(page, path, heading);
+  });
+}
+
+const RECORD_PAGES = [
+  { list: "/organizations", name: "Halden Logistics" },
+  { list: "/contacts", name: "Mara Lindqvist" },
+  { list: "/deals", name: "Route planning pilot" },
+];
+
+for (const { list, name } of RECORD_PAGES) {
+  test(`back and refresh work on the record page of ${name}`, async ({ page }) => {
+    await page.goto(list);
+    await page.getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(new RegExp(name));
+    await expectBackAndRefresh(page, new URL(page.url()).pathname, new RegExp(name));
+  });
+}
 
 test("the brand fonts load", async ({ page }) => {
   await page.goto("/");

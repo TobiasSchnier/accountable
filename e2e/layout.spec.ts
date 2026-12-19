@@ -17,6 +17,30 @@ test("from 1280 wide every table fits its panel", async ({ page }) => {
   for (const { path, sample } of TABLES) {
     await page.goto(path);
     await expect(page.getByRole("link", { name: sample })).toBeVisible();
+    const diag = await tablePanel(page).evaluate((panel) => {
+      const r = panel.getBoundingClientRect();
+      const t = panel.querySelector("table")!;
+      const out = Array.from(panel.querySelectorAll("*"))
+        .filter((el) => el.getBoundingClientRect().right > r.right + 0.5)
+        .slice(0, 8)
+        .map(
+          (el) =>
+            `${el.tagName}.${el.className}:${Math.round(el.getBoundingClientRect().right - r.right)}:${(el.textContent || "").slice(0, 40)}`,
+        );
+      const cols = Array.from(t.querySelectorAll("thead th")).map((th) => Math.round(th.getBoundingClientRect().width));
+      return {
+        sw: panel.scrollWidth,
+        cw: panel.clientWidth,
+        tw: t.getBoundingClientRect().width,
+        fonts: document.fonts.status,
+        loaded: Array.from(document.fonts)
+          .filter((f) => f.status !== "loaded")
+          .map((f) => `${f.family} ${f.weight} ${f.status}`),
+        cols,
+        out,
+      };
+    });
+    console.log("DIAG", path, JSON.stringify(diag));
     expect(await scrollsSideways(page), path).toBe(false);
   }
 });

@@ -267,7 +267,40 @@ The reviewer subagent found two important problems:
 - `deployment.md` (concern 22) now says a later migration that adds a table must switch row level security on for it, which `test_migrations.py` already enforces.
 - `npm run check` passes, all 11 checks.
 
+The reviewer's nits, not fixed:
+
+- `PeopleStore.save` (`backend/people.py`) swallows every `IntegrityError`, not only two inserts racing, and then marks the person as seen.
+- The token's issuer isn't checked. The keys come only from this project's Supabase, so it is safe today.
+- `update_deal` calls `apply_stage_change` before it returns early on a save that changes nothing.
+- Nothing warns when `DATABASE_URL` is Supabase's transaction pooler (port 6543), which can break psycopg's prepared statements.
+
+Found after the review:
+
+- The person noticed `render.yaml` named no region, so Render would have put the service in Oregon, far from the Supabase project in Frankfurt. It now says `region: frankfurt`, and `deployment.md` says so.
+- `e2e/layout.spec.ts`, "from 1280 wide every table fits its panel", failed once in six runs of the full suite: the Contacts table scrolled sideways. It passed 15 of 15 runs on its own, so it seems to depend on records earlier tests leave. Not fixed.
+
 ### Still to do
 
 - Set up the Render service from `render.yaml` and enter the three settings in its dashboard.
-- The reviewer and ui-check subagents, then `docs/IMPROVE.md`.
+- Switch on leaked password protection in Supabase Auth, as the security advisors suggest.
+- Fix the flaky layout test above.
+
+## Harness: improve after multi-user (19.12.2026)
+
+What went wrong is in the review fixes, the UI check fixes and "Found after the review" above. Nothing records what the checks caught during the build: the build is one commit, and its entry lists only the result.
+
+- Happened twice, so corrected:
+  - A Playwright test that fails some runs was reported as passing (in the MVP, the Won drag, 2 of 5; here, the table layout test, 1 of 6). `AGENTS.md` now says to run each new or changed Playwright test five times and in the full suite, and never to report a flaky one as passing.
+  - A path through an outside service was built on before it had ever run there (CI, first run on GitHub after the work was done, where the smoke test timed out; here, Supabase, run only after the review, though the plan put it in phase 1). `AGENTS.md` now says to ask the person at the step that needs them and wait.
+  - The build didn't record what the checks caught along the way (after dark mode, and again here). `AGENTS.md` now asks for a line each in `docs/STATUS.md`.
+  - A shell command was blocked by the `.env` hook only because text it wrote mentioned `.env` (twice in this round, writing these notes). `AGENTS.md` now says to write such text with the file tools.
+- The correction from the dark mode round held: the decisions made during this build are in the spec, and the reviewer found none missing.
+- Out of date and removed: the "reviewer and ui-check subagents, then `docs/IMPROVE.md`" item in "Still to do".
+- `docs/IMPROVE.md`: begins by checking the last round's "seen once" list and whether its corrections held, and records the reviewer's unfixed nits.
+
+Seen once so far, to watch for:
+
+- A failure to check something treated as a no (any token error answered 401, so an outage signed people out).
+- A config file that leaves a setting to the service's default (Render's region).
+- A hard-coded list every new item must join (the tables that get row level security). A test guards it.
+- In dark mode, a dropdown that relied on its shadow vanished against black panels. Related to the faint New bar after dark mode, but the ui-check subagent caught it, and a contrast check on tokens wouldn't have.

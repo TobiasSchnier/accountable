@@ -9,8 +9,9 @@ Make a separate pass over every change for each of these:
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Follows STANDARDS.md:** the change meets the coding standards in `docs/STANDARDS.md`.
-- **Matches spec.md and plan.md:** the change does what `docs/spec.md` and its own `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra.
-- **Code spec.md doesn't describe:** flag any behavior in the code that `docs/spec.md` doesn't describe, so either the spec is updated or the code is taken out. Check each decision and departure that this change's `docs/STATUS.md` entry records against the spec too.
+- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files in `docs/specs/` it touches and its own `docs/changes/<branch name>/plan.md` say, with nothing missing and nothing extra.
+- **Code the spec doesn't describe:** flag any behavior in the code that neither `docs/spec.md` nor the area files describe, so either the spec is updated or the code is taken out. Check each decision and departure that this change's `docs/STATUS.md` entry records against the spec too.
+- **Area files kept up to date:** every area file whose area the change alters is updated in the same change, `docs/spec.md`'s summary, scope and index still match the area files, and nothing is said twice in different files.
 
 ## Important
 

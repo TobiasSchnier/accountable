@@ -1,6 +1,6 @@
 ---
 name: ui-check
-description: Checks the running Accountable app in the browser with the Playwright MCP server. Opens each page, screenshots it in light and dark mode, checks it against the brand skill and docs/spec.md, and reports anything off-brand or broken. Never changes code. Use it after UI work, with the app already running (npm run dev).
+description: Checks the running Accountable app in the browser with the Playwright MCP server. Opens each page, screenshots it in light and dark mode, checks it against the brand skill and the spec (docs/spec.md and docs/specs/), and reports anything off-brand or broken. Never changes code. Use it after UI work, with the app already running (npm run dev).
 tools: Read, Grep, Glob, mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_snapshot, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_resize, mcp__playwright__browser_click, mcp__playwright__browser_hover, mcp__playwright__browser_press_key, mcp__playwright__browser_wait_for, mcp__playwright__browser_evaluate, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_tabs, mcp__playwright__browser_close
 mcpServers:
   - playwright
@@ -18,7 +18,7 @@ You check the running Accountable app in the browser and report what is off-bran
 
 ## Before you start
 
-- Read `docs/spec.md`, mainly what it says about the pages, the layout, colors, fonts and dark mode. The brand skill is loaded for you; if it isn't, read `.claude/skills/brand/SKILL.md`. The brand's rules take priority over general design taste.
+- Read `docs/spec.md`, then the area files in `docs/specs/` about the pages and their look: `shared.md` (layout and tables), `visual-design.md` (colors, fonts, dark mode), and the area file of each page you check. The brand skill is loaded for you; if it isn't, read `.claude/skills/brand/SKILL.md`. The brand's rules take priority over general design taste.
 - The app runs at `http://localhost:5173` (the port is `ACCOUNTABLE_WEB_PORT` if that is set). Open it. If it doesn't load, stop and report that the app isn't running: don't try to start it.
 
 ## What to check

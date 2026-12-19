@@ -4,15 +4,16 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first. It describes the whole product as it stands today.
+Read `docs/spec.md` first. It summarizes the whole product as it stands today and indexes the area files. Then read only the area files in `docs/specs/` that the current change touches.
 
-- `docs/spec.md`: what Accountable is and does, how it behaves and looks, and how it's built
+- `docs/spec.md`: what Accountable is and does, its scope, and an index of the area files, the concerns and the old section numbers that code comments cite
+- `docs/specs/<area>.md`: one file per product area (such as `deals.md`, `dashboard.md`, `visual-design.md`), holding how that area behaves, looks and is built, and the concerns about it
 - `docs/changes/<branch name>/`: one folder per change, named after its branch, holding its `intent.md` (what the change is for) and `plan.md` (how it gets built). Read only the current branch's folder (`git branch --show-current`). The other folders are finished changes: don't read them
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the coding standards. Follow them in every change
 - `docs/STATUS.md`: what's done so far
 
-A change that alters the product updates `docs/spec.md` on its branch, so the spec stays true once the change is merged. That includes what you decide during the build: anything a user would notice that the spec doesn't say yet, and any departure from the intent or plan, goes into the spec, not only into `docs/STATUS.md`. Don't write that something is unchanged unless you checked it.
+A change that alters the product updates, on its branch and in the same change, every area file in `docs/specs/` that it affects, and `docs/spec.md` when the summary, scope or index changes, so the spec stays true once the change is merged. A new area gets its own file and a row in the index. That includes what you decide during the build: anything a user would notice that the spec doesn't say yet, and any departure from the intent or plan, goes into the spec, not only into `docs/STATUS.md`. Don't write that something is unchanged unless you checked it.
 
 Update `docs/STATUS.md` when you finish a piece of work
 

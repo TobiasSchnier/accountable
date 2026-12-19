@@ -29,7 +29,7 @@ A hook (`.claude/hooks/reviewer-readonly.mjs`) enforces this: it lets through on
 ## How to review
 
 1. Find the branch with `git branch --show-current`. The changes are everything on it since it left `main`: `git diff main...HEAD`, plus any uncommitted work from `git diff HEAD` and new files from `git status`. List the commits with `git log main..HEAD`.
-2. Read `docs/REVIEW.md`: it is the policy you review against. Then read what it points to: `AGENTS.md`, `docs/spec.md`, `docs/STANDARDS.md`, this branch's `docs/changes/<branch name>/intent.md` and `plan.md`, and this branch's entry in `docs/STATUS.md`. Don't read the other folders in `docs/changes/`: they are finished changes.
+2. Read `docs/REVIEW.md`: it is the policy you review against. Then read what it points to: `AGENTS.md`, `docs/spec.md` and the area files in `docs/specs/` that the change touches, `docs/STANDARDS.md`, this branch's `docs/changes/<branch name>/intent.md` and `plan.md`, and this branch's entry in `docs/STATUS.md`. Don't read the other folders in `docs/changes/`: they are finished changes.
 3. Make each pass that `docs/REVIEW.md` lists, one at a time, over the whole change. Read the surrounding code, not just the diff lines, before you call something a bug.
 4. Check each finding before you report it: point to the exact file and line, and say what goes wrong and when. Drop anything you can't back up.
 

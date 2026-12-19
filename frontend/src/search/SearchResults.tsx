@@ -41,7 +41,7 @@ export function hitsOf(results: Results): Hit[] {
       match: c.match,
       detail: (
         <>
-          {c.organization_name ? <span>{c.organization_name}</span> : null}
+          <span>{c.organization_name ?? "No organization"}</span>
           <StatusBadge status={c.status} />
         </>
       ),

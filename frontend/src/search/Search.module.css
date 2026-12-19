@@ -60,7 +60,7 @@
   padding: 6px;
   border-radius: var(--radius-panel);
   background: var(--panel);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-dropdown);
   z-index: 40;
 }
 

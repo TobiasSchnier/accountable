@@ -241,6 +241,18 @@ All three phases of `docs/changes/multi-user/plan.md` are built, with the tests 
 - Search waits for a 150 ms pause in typing. The arrow keys go round from the last result to the first.
 - The API tests can run against a local Postgres through `ACCOUNTABLE_TEST_DATABASE_URL`, but that hasn't been tried: Docker wasn't running.
 
+### UI check fixes
+
+The ui-check subagent found five problems. All are fixed, and the spec is updated (`shared.md`, `visual-design.md`, `search.md`, `organizations.md`, `quality.md`):
+
+- Below 1280 px the Deals table hid its Delete buttons. Tables now scroll sideways inside their panel below 1280. Delete's tooltip lines up with the button's right edge, because the hidden, centered tooltip stuck out past the panel and made every table scroll.
+- Phone numbers and other JetBrains Mono figures in tables no longer wrap.
+- In search results, a contact with no organization says "No organization", as the Contacts table does.
+- In dark mode the dropdowns (search results, user menu, row menus, date picker) have a 1 px ring in the line color (`--shadow-dropdown`), so they show against black panels.
+- On the organization page, the job titles in the Contacts panel line up: the status column is a fixed width.
+- `e2e/layout.spec.ts` covers the table widths and the phone numbers.
+- `npm run check` passes, all 11 checks: 250 pytest tests, 531 Vitest tests and 69 Playwright tests.
+
 ### Still to do
 
 - Fill in `.env` with `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, then `npm run build` and `npm start` against Supabase, and check Supabase's security advisors. Not run yet.

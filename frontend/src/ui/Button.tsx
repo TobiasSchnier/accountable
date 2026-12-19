@@ -29,7 +29,8 @@ type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">
   label: string;
   icon: ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
   tone?: "default" | "danger";
-  tooltip?: "above" | "below" | "left";
+  /** "above-end" lines the tooltip up with the right edge, for a button at the right end of a panel. */
+  tooltip?: "above" | "above-end" | "below" | "left";
 };
 
 /** An icon-only button. Its label is read out by screen readers and shown as a tooltip. */

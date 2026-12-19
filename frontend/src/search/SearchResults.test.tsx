@@ -51,6 +51,18 @@ test("results show in three groups, in order, each row with what it shows", () =
   expect(within(groups[2]).getByRole("option")).toHaveTextContent("Acme rolloutAcme CorpProposal€48,200");
 });
 
+test("a contact with no organization says so beside the status", () => {
+  const loner = {
+    id: 8,
+    name: "Ada Alone",
+    organization_name: null,
+    status: "Lead" as const,
+    match: { start: 0, end: 3 },
+  };
+  setup({ ...results, contacts: { results: [loner], total: 1 } });
+  expect(within(screen.getAllByRole("group")[1]).getByRole("option")).toHaveTextContent("Ada AloneNo organizationLead");
+});
+
 test("a group says how many more match, and a group with none is left out", () => {
   setup({ ...results, organizations: none });
   expect(screen.getAllByRole("group")).toHaveLength(2);

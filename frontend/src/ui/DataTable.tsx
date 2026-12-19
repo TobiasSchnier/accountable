@@ -207,6 +207,7 @@ export function DataTable<T extends RowData>({
                           label={`Delete ${noun.one}`}
                           icon={Trash2}
                           tone="danger"
+                          tooltip="above-end"
                           onClick={() => onDelete(record)}
                           aria-label={`Delete ${rowLabel(record)}`}
                         />

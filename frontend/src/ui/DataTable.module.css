@@ -43,7 +43,8 @@
   background: var(--panel);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-panel);
-  overflow: hidden;
+  /* Below 1280 px a wide table scrolls sideways, so its last column and row actions stay reachable. */
+  overflow-x: auto;
 }
 
 .table {
@@ -115,6 +116,7 @@
 
 .table td:global(.mono) {
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .clickable {

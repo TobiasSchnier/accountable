@@ -41,6 +41,7 @@ Every color is a token, defined once for each mode ([architecture.md](architectu
 |---|---|---|
 | Page background | `#F0F4F5` | `#04232E` |
 | Panels and cards | `#FFFFFF`, rounded 12 px (cards 10 px), no outline, a very soft shadow | `#000000`, same shape, a soft black shadow |
+| Dropdowns (search results, user menu, row menus, date picker) | As panels, with a stronger shadow | As panels, with a stronger black shadow and a 1 px ring in the line color, since a black shadow can't show against the black panels under them |
 | Secondary fills (secondary buttons, hover, and inputs' background in dark mode; in light mode inputs are white) | `#EEF3F4` | `#10262E` |
 | Lines (table rules, chart grid) | `#E3EAEC` | `#1C3640` |
 | Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |

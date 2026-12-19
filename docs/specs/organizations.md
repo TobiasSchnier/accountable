@@ -23,7 +23,7 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 
 ## Record page
 
-- **Organization:** a details panel, then a Contacts panel (name, job title, status) and a Deals panel (name, stage, value, close date). Each row links to its record. Both panels have an add button that fills in the organization.
+- **Organization:** a details panel, then a Contacts panel (name, job title, status, with the job titles lined up whatever the status) and a Deals panel (name, stage, value, close date). Each row links to its record. Both panels have an add button that fills in the organization.
 
 ## API
 

@@ -10,7 +10,7 @@
   padding: 4px;
   border-radius: 10px;
   background: var(--panel);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-dropdown);
   z-index: 30;
   display: flex;
   flex-direction: column;

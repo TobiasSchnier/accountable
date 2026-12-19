@@ -89,6 +89,7 @@
   --shadow-card-hover: 0 2px 8px rgba(7, 59, 76, 0.12);
   --shadow-lifted: 0 12px 28px rgba(7, 59, 76, 0.22);
   --shadow-raised: 0 10px 30px rgba(7, 59, 76, 0.18);
+  --shadow-dropdown: 0 10px 30px rgba(7, 59, 76, 0.18);
 
   /* Shape */
   --radius-panel: 14px;
@@ -198,4 +199,6 @@
   --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.5);
   --shadow-lifted: 0 12px 28px rgba(0, 0, 0, 0.6);
   --shadow-raised: 0 10px 30px rgba(0, 0, 0, 0.6);
+  /* A black shadow can't show against black panels, so dropdowns also get a faint ring. */
+  --shadow-dropdown: 0 0 0 1px var(--line), 0 10px 30px rgba(0, 0, 0, 0.6);
 }

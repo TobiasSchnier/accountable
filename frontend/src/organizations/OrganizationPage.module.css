@@ -1,5 +1,10 @@
+/* A fixed badge column, so the job titles line up whatever the status. */
 .contactRow {
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 88px;
+}
+
+.contactRow > :last-child {
+  justify-self: end;
 }
 
 .dealRow {

@@ -101,6 +101,12 @@
   z-index: 20;
 }
 
+.icon[data-tip-at="above-end"]::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
 .icon[data-tip-at="below"]::after {
   bottom: auto;
   top: calc(100% + 6px);

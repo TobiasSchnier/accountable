@@ -193,3 +193,10 @@ Seen once so far, to watch for:
 - It is now one test per address (the five sections, the Customer filter, the not-found page and one record page of each kind), each about 1.3 s locally. Each one opens its address from another page, then checks refresh, back and forward, as before.
 
 `npm run check` passes: 11 of 11 steps, 53 Playwright tests.
+
+## Harness: reviewer and ui-check subagents (19.12.2026)
+
+- `.claude/agents/reviewer.md` (Sonnet): reviews the branch's changes against `docs/REVIEW.md` and reports Important findings and at most five nits. It has Read, Grep, Glob and Bash, and never changes anything.
+- `.claude/hooks/reviewer-readonly.mjs`, run only for the reviewer: an allowlist of read-only shell commands (git status, diff, log, show and the like, grep, ls, cat, head and a few more). It blocks every other command, the options that write or run other programs, output to any file but `/dev/null`, command substitution and leading variable assignments.
+- `.claude/agents/ui-check.md` (Sonnet): opens each page of the running app with the Playwright MCP server, screenshots it in light and dark mode into `.playwright-mcp/`, checks it against the brand skill and `docs/spec.md`, and reports what is broken or off-brand. It has no Edit, Write or Bash, and doesn't save forms or change data.
+- `.claude/hooks/ui-check-filenames.mjs`, run only for ui-check on every Playwright tool: a `filename` must be a bare name (letters, digits, dots, dashes, underscores, no leading dot, no `..`), and the hook rewrites it to an absolute path in `<project>/.playwright-mcp/`. The rewrite is needed because Playwright MCP (0.0.88) resolves a filename it is given against the repo root, not its output folder: the first live run saved five screenshots in the root. Checked with a live ui-check run: `hook-test.png` landed in `.playwright-mcp/`. ui-check's frontmatter also names the `playwright` server under `mcpServers`.

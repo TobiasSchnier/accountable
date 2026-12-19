@@ -32,6 +32,7 @@ The browser gets `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the page the b
 
 - `render.yaml` at the repo root describes one web service on the free plan. It names the three settings without their values, so Render asks for them, and sets `TZ`, the team's time zone (concern 11), to `Europe/Berlin`.
 - Render builds the frontend and installs the backend, then starts FastAPI on the port Render gives it. FastAPI serves the built frontend and the API from that one service, with `/api` for the API and the frontend's page at every other address, so a refresh works everywhere.
+- The build installs uv, then runs `uv sync --frozen`, `npm ci` and `npm run build`. Render checks the service is up at `/`, since every `/api` route answers 401 without a token.
 - Each push to `main` deploys. The CI job on GitHub still uses no secrets and never reaches Supabase.
 
 ## The database

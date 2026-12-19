@@ -22,7 +22,9 @@ const deal: Deal = {
   is_late: false,
   expected_revenue: 20_000,
   created_at: "2026-12-01T10:00:00",
+  created_by: null,
   updated_at: "2026-12-01T10:00:00",
+  updated_by: null,
 };
 
 const timeline = [
@@ -40,7 +42,9 @@ const timeline = [
     from_stage: "Qualified",
     to_stage: "Proposal",
     created_at: "2026-12-10T09:30:00",
+    created_by: null,
     updated_at: "2026-12-10T09:30:00",
+    updated_by: null,
   },
   {
     id: 1,
@@ -56,7 +60,9 @@ const timeline = [
     from_stage: null,
     to_stage: null,
     created_at: "2026-12-05T14:00:00",
+    created_by: null,
     updated_at: "2026-12-05T14:00:00",
+    updated_by: null,
   },
 ];
 
@@ -169,4 +175,11 @@ test("deleting the deal goes back to the deals list", async () => {
   expect(await screen.findByText("All deals")).toBeInTheDocument();
   expect(screen.getByText("Deal deleted.")).toBeInTheDocument();
   expect(calls.some((c) => c.method === "DELETE" && c.path === "/api/deals/5")).toBe(true);
+});
+
+test("shows who added the deal, and no Last changed before its first change", async () => {
+  setup({ ...deal, created_by: { id: "dana", name: "Dana Ortiz", initials: "DO" } });
+  await screen.findByRole("heading", { level: 1 });
+  expect(detail("Added")).toHaveTextContent("Dana Ortiz · 01.12.2026");
+  expect(screen.queryByText("Last changed", { selector: "dt" })).not.toBeInTheDocument();
 });

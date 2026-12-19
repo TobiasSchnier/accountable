@@ -4,6 +4,7 @@ import { ApiError } from "../api";
 import { Timeline } from "../activities/Timeline";
 import { CloseDate } from "../deals/DealsPage";
 import { formatAmount } from "../format";
+import { authorRows } from "../people";
 import { StageBadge, StatusBadge } from "../ui/Badge";
 import { DetailsPanel, LinkedList, RecordLayout, Stack, linkedRowClass } from "../ui/Details";
 import { PageHeader } from "../ui/PageHeader";
@@ -75,6 +76,7 @@ export function ContactPage() {
                 ) : null,
               ],
               ["Phone", contact.phone ? <span className="mono">{contact.phone}</span> : null],
+              ...authorRows(contact),
             ]}
             onEdit={() => setOpen("edit")}
             onDelete={() => setOpen("delete")}

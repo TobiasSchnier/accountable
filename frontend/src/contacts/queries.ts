@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, refreshAll } from "../api";
+import type { Authored } from "../people";
 import type { Stage, Status } from "../rules";
 
-export type Contact = {
+export type Contact = Authored & {
   id: number;
   name: string;
   email: string | null;
@@ -11,8 +12,6 @@ export type Contact = {
   organization_id: number | null;
   organization_name: string | null;
   status: Status;
-  created_at: string;
-  updated_at: string;
 };
 
 export type ContactDetail = Contact & {

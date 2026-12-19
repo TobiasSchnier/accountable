@@ -20,13 +20,14 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 - Signed out, every address shows the sign-in screen in place of the page, with no sidebar or top bar. Once signed in, the page at that address appears, so a shared link still works.
 - The screen shows the wordmark and tagline, the heading "Sign in", an Email field, a Password field and a "Sign in" button. Enter in either field signs in. While it waits, the button reads "Signing in…" and can't be pressed again.
 - Errors show under the field or above the button, in plain words: "Enter your email.", "Enter your password.", "That email and password don't match." and "Couldn't reach the sign-in service. Try again."
-- Under the form, in muted text: "No account yet? Ask whoever looks after Accountable to add you."
+- Under the form, in muted text: "No account yet? Ask whoever looks after Accountable to add you." With the local stand-in, its own note takes this place ([Local stand-in](#local-stand-in)).
 - There is no "Forgot password", no sign-up and no other way to sign in.
 
 ## Session
 
 - Signing in keeps you signed in across a refresh and a restart of the browser, until you sign out or the session ends. Supabase keeps the session fresh while the app is open.
 - If the API refuses the token, the app shows the sign-in screen at the same address. Anything typed in an open form is lost.
+- When you come back to the app's window, it loads again what the page shows, so changes others made in the meantime appear without a refresh.
 - **Sign out** is in the user menu. It ends the session, forgets every record the browser has loaded, and shows the sign-in screen at the same address. The theme stays (concern 14).
 
 ## User menu
@@ -46,13 +47,15 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 When `npm run dev` or the tests run the app (concern 19), sign-in uses a stand-in instead of Supabase, so nobody's real password is needed and nothing reaches Supabase.
 
 - The sign-in screen looks and works the same. It accepts two local people, Dana Ortiz (`dana@accountable.example`) and Sam Lee (`sam@accountable.example`), with the password `accountable`, and refuses anything else with the usual error.
-- Under the form, in muted text, it says: "Local sign-in. Use dana@accountable.example or sam@accountable.example with the password accountable."
-- The backend checks the stand-in's tokens the same way it checks Supabase's, so every API route still refuses without one.
+- Under the form, in muted text, in place of the no-account note, it says: "Local sign-in. Use dana@accountable.example or sam@accountable.example with the password accountable."
+- The screen signs in through `POST /api/local-sign-in` with the email and password, which answers `{"access_token": ...}`, or 400 with "That email and password don't match.". It is the only route open without a token, and it exists only when the stand-in is on.
+- The stand-in signs its tokens with a key of its own, which it makes the first time and keeps in `local-signing-key.pem`, beside the local database, so a restart keeps you signed in. A token lasts 30 days, and the browser keeps it in local storage.
+- The backend checks the stand-in's tokens the same way it checks Supabase's, so every API route still refuses without one. The built app knows nothing of the stand-in's key, so it refuses those tokens.
 
 ## API
 
 - Every route under `/api` needs `Authorization: Bearer <token>`. Without a valid token it answers 401 with `{"detail": "Sign in to continue."}`, before anything else, including bad input and unknown addresses. The user comes from the token, never from the request.
-- Every organization, contact, deal and activity in a response carries `created_at`, `created_by`, `updated_at` and `updated_by`. A person is `{id, name, initials}`, or `null` for the sample data.
+- Every organization, contact, deal and activity in a response carries `created_at`, `created_by`, `updated_at` and `updated_by`. A person is `{id, name, initials}`, or `null` for the sample data. `updated_by` is `null` until the record is first changed, and a save that changes none of its fields leaves `updated_at` and `updated_by` as they were.
 
 | Method and path | Purpose |
 |---|---|

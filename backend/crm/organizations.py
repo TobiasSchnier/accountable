@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import Connection, delete, func, select, update
 
+from backend.auth import CurrentPerson, Person
 from backend.crm import deals as deal_rules
 from backend.crm.schemas import (
     OrganizationDeletePreview,
@@ -15,15 +16,17 @@ from backend.crm.schemas import (
 )
 from backend.crm.tables import activities, contacts, deals, organizations
 from backend.db import get_engine, insert_row
+from backend.people import added_by, authors_out, changed_by, differs, with_authors
 
 router = APIRouter(tags=["organizations"])
 
 
 def get_organization(conn: Connection, organization_id: int) -> dict[str, Any]:
-    row = conn.execute(select(organizations).where(organizations.c.id == organization_id)).first()
+    query = with_authors(select(organizations), organizations).where(organizations.c.id == organization_id)
+    row = conn.execute(query).first()
     if row is None:
         raise HTTPException(404, "Organization not found.")
-    return dict(row._mapping)
+    return authors_out(row._mapping)
 
 
 @router.get("/organizations", response_model=list[OrganizationListItem])
@@ -49,13 +52,13 @@ def list_organizations():
         .order_by(organizations.c.name, organizations.c.id)
     )
     with get_engine().connect() as conn:
-        return [dict(r._mapping) for r in conn.execute(query)]
+        return [authors_out(r._mapping) for r in conn.execute(with_authors(query, organizations))]
 
 
 @router.post("/organizations", response_model=OrganizationRow, status_code=201)
-def create_organization(body: OrganizationIn):
+def create_organization(body: OrganizationIn, person: CurrentPerson):
     with get_engine().begin() as conn:
-        new_id = insert_row(conn, organizations, **body.model_dump())
+        new_id = insert_row(conn, organizations, **body.model_dump(), **added_by(person))
         return get_organization(conn, new_id)
 
 
@@ -83,10 +86,13 @@ def read_organization(organization_id: int):
 
 
 @router.put("/organizations/{organization_id}", response_model=OrganizationRow)
-def update_organization(organization_id: int, body: OrganizationIn):
+def update_organization(organization_id: int, body: OrganizationIn, person: CurrentPerson):
     with get_engine().begin() as conn:
-        get_organization(conn, organization_id)
-        conn.execute(update(organizations).where(organizations.c.id == organization_id).values(**body.model_dump()))
+        stored = get_organization(conn, organization_id)
+        values = body.model_dump()
+        if differs(stored, values):
+            query = update(organizations).where(organizations.c.id == organization_id)
+            conn.execute(query.values(**values, **changed_by(person)))
         return get_organization(conn, organization_id)
 
 
@@ -111,17 +117,23 @@ def organization_delete_preview(organization_id: int):
 
 
 @router.delete("/organizations/{organization_id}", status_code=204)
-def delete_organization(organization_id: int):
+def delete_organization(organization_id: int, person: CurrentPerson):
     """Keeps the contacts, without an organization, and deletes the deals and their activities."""
     with get_engine().begin() as conn:
         get_organization(conn, organization_id)
-        conn.execute(update(contacts).where(contacts.c.organization_id == organization_id).values(organization_id=None))
+        _clear_organization(conn, organization_id, person)
         deal_ids = _deal_ids(conn, organization_id)
         stages = set(conn.scalars(select(deals.c.stage).where(deals.c.id.in_(deal_ids))))
         deal_rules.delete_deal_rows(conn, deal_ids)
         conn.execute(delete(organizations).where(organizations.c.id == organization_id))
         for stage in stages:
             deal_rules.renumber(conn, deal_rules.column_ids(conn, stage))
+
+
+def _clear_organization(conn: Connection, organization_id: int, person: Person) -> None:
+    """Its contacts lose their organization, which counts as changed by whoever deleted it (concern 17)."""
+    query = update(contacts).where(contacts.c.organization_id == organization_id)
+    conn.execute(query.values(organization_id=None, **changed_by(person)))
 
 
 @router.get("/industries", response_model=list[str])

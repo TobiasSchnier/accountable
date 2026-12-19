@@ -13,7 +13,9 @@ const organization: OrganizationDetail = {
   industry: "Retail",
   notes: "Met at the trade fair.",
   created_at: "2026-12-01T10:00:00",
+  created_by: null,
   updated_at: "2026-12-01T10:00:00",
+  updated_by: null,
   contacts: [
     { id: 7, name: "Ada Lovelace", job_title: "CTO", status: "Customer" },
     { id: 8, name: "Bob Brown", job_title: null, status: "Lead" },
@@ -163,4 +165,28 @@ test("cancelling the delete stays on the organization", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   expect(screen.getByRole("heading", { name: "Northwind Traders" })).toBeInTheDocument();
+});
+
+const dana = { id: "dana", name: "Dana Ortiz", initials: "DO" };
+const sam = { id: "sam", name: "Sam Lee", initials: "SL" };
+
+test("shows who added it, and no Last changed before its first change", async () => {
+  setup(3, { "GET /api/organizations/3": { ...organization, created_by: dana } });
+  await screen.findByRole("heading", { name: "Northwind Traders" });
+  expect(detail("Added")).toHaveTextContent("Dana Ortiz · 01.12.2026");
+  expect(within(panel("Details")).queryByText("Last changed")).not.toBeInTheDocument();
+});
+
+test("shows who last changed it once it has been changed", async () => {
+  setup(4, {
+    "GET /api/organizations/4": { ...empty, created_by: dana, updated_by: sam, updated_at: "2026-12-15T09:00:00" },
+  });
+  await screen.findByRole("heading", { name: "Quiet Co" });
+  expect(detail("Last changed")).toHaveTextContent("Sam Lee · 15.12.2026");
+});
+
+test("sample data shows Sample data as who added it", async () => {
+  setup(3, { "GET /api/organizations/3": organization });
+  await screen.findByRole("heading", { name: "Northwind Traders" });
+  expect(detail("Added")).toHaveTextContent("Sample data · 01.12.2026");
 });

@@ -23,7 +23,9 @@ function followUp(overrides: Partial<TimelineEntry>): TimelineEntry {
     from_stage: null,
     to_stage: null,
     created_at: "2026-12-01T09:00:00",
+    created_by: null,
     updated_at: "2026-12-01T09:00:00",
+    updated_by: null,
     ...overrides,
   };
 }

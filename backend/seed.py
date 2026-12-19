@@ -1,20 +1,27 @@
 """Sample data from spec section 7, dated relative to today.
 
-`python -m backend.seed` empties the tables and fills them again, inside the existing file,
-so it works while the app is running. A fixed random seed gives the same records every time.
+`python -m backend.seed` empties the local tables and fills them again, inside the existing file,
+so it works while the app is running. With `--supabase` it does the same to Supabase, once answered `yes`.
+A fixed random seed gives the same records every time.
 """
 
+import argparse
 import calendar
 import random
 from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import Connection, delete, insert
+from sqlalchemy import Connection, delete, exists, insert, select
+from sqlalchemy.engine import make_url
 
 from backend import db
 from backend.crm.dashboard import month_start
 from backend.crm.deals import PROBABILITY, STAGES
-from backend.crm.tables import activities, contacts, deals, organizations
+from backend.crm.tables import activities, app_state, contacts, deals, organizations
+from backend.settings import local_settings, supabase_settings
+
+LOADED = "sample_data_loaded"
+RECORD_TABLES = (activities, deals, contacts, organizations)
 
 # [name, industry, how many contacts]
 ORGANIZATIONS = [
@@ -331,21 +338,44 @@ def _slug(name: str) -> str:
 
 
 def seed() -> None:
-    """Empties the tables and fills them with the sample data."""
+    """Brings the tables up to date, then empties them and fills them with the sample data."""
+    db.migrate()
+    with db.get_engine().begin() as conn:
+        _fill(conn)
+        _mark_loaded(conn)
+
+
+def load_sample_data_once() -> None:
+    """Loads the sample data the first time the app starts on a new database, and never again (concern 24).
+
+    A database that already has records, such as a local file from before this rule, is only marked as loaded.
+    """
+    with db.get_engine().begin() as conn:
+        if conn.scalar(select(app_state.c.value).where(app_state.c.key == LOADED)) is not None:
+            return
+        if not any(conn.scalar(select(exists().select_from(table))) for table in RECORD_TABLES):
+            _fill(conn)
+        _mark_loaded(conn)
+
+
+def _mark_loaded(conn: Connection) -> None:
+    conn.execute(delete(app_state).where(app_state.c.key == LOADED))
+    conn.execute(insert(app_state).values(key=LOADED, value=datetime.now().replace(microsecond=0).isoformat()))
+
+
+def _fill(conn: Connection) -> None:
+    """Empties the record tables and fills them with the sample data, which has nobody as who added it."""
     rng = random.Random(2026)
     today = date.today()
     now = datetime.now().replace(second=0, microsecond=0)
-    db.create_all()
-
-    with db.get_engine().begin() as conn:
-        for table in (activities, deals, contacts, organizations):
-            conn.execute(delete(table))
-        org_ids = _insert_organizations(conn)
-        contact_ids = _insert_contacts(conn, rng, _people(rng), org_ids)
-        deal_facts = _insert_deals(conn, today, org_ids, contact_ids)
-        rows = _activities(rng, today, now, contact_ids, deal_facts)
-        stamp = {"created_at": now, "updated_at": now}
-        conn.execute(insert(activities), [{**row, **stamp} for row in rows])
+    for table in RECORD_TABLES:
+        conn.execute(delete(table))
+    org_ids = _insert_organizations(conn)
+    contact_ids = _insert_contacts(conn, rng, _people(rng), org_ids)
+    deal_facts = _insert_deals(conn, today, org_ids, contact_ids)
+    rows = _activities(rng, today, now, contact_ids, deal_facts)
+    stamp = {"created_at": now, "updated_at": now}
+    conn.execute(insert(activities), [{**row, **stamp} for row in rows])
 
 
 def _insert_organizations(conn: Connection) -> dict[str, int]:
@@ -561,9 +591,30 @@ def _past_activity(
     return _entry(_working_time(rng, day, now), kind, description=rng.choice(DESCRIPTIONS[kind]), **where, **follow_up)
 
 
-def main() -> None:
+def _confirmed(database_url: str) -> bool:
+    host = make_url(database_url).host
+    print(
+        f"This deletes every organization, contact, deal and activity in Supabase ({host}) and loads the sample data."
+    )
+    return input("Type yes to go ahead: ").strip() == "yes"
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Resets the local database to the sample data.")
+    parser.add_argument("--supabase", action="store_true", help="reset Supabase instead, after asking")
+    args = parser.parse_args(argv)
+    if args.supabase:
+        settings = supabase_settings()
+        if not _confirmed(settings.database_url):
+            print("Nothing changed.")
+            return
+        where = "Supabase"
+    else:
+        settings = local_settings()
+        where = settings.database_url.removeprefix("sqlite:///")
+    db.configure(settings.database_url)
     seed()
-    print(f"Sample data loaded into {db.db_path()}.")
+    print(f"Sample data loaded into {where}.")
 
 
 if __name__ == "__main__":

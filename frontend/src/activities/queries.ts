@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, refreshAll } from "../api";
+import type { Authored } from "../people";
 import type { ActivityType, LoggedType, Stage } from "../rules";
 
-export type TimelineEntry = {
+export type TimelineEntry = Authored & {
   id: number;
   type: ActivityType;
   contact_id: number | null;
@@ -15,8 +16,6 @@ export type TimelineEntry = {
   done: boolean;
   from_stage: Stage | null;
   to_stage: Stage | null;
-  created_at: string;
-  updated_at: string;
 };
 
 export type ActivityInput = {

@@ -15,11 +15,19 @@ import "./styles/tokens.css";
 import "./styles/global.css";
 import { queryClient } from "./api";
 import { router } from "./App";
+import { authClient } from "./auth/client";
+import { AuthProvider } from "./auth/session";
+import { followSystem } from "./theme";
+
+// From the start, so the sign-in screen follows the device too.
+followSystem();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <AuthProvider client={authClient}>
+        <RouterProvider router={router} />
+      </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

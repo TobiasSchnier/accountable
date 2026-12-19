@@ -1,4 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
+import { authClient } from "./auth/client";
 
 export type FieldErrors = Record<string, string>;
 
@@ -15,18 +16,35 @@ export class ApiError extends Error {
   }
 }
 
+export function isSignedOut(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
+
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+async function headers(body: unknown): Promise<Record<string, string>> {
+  const token = await authClient.token();
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+  };
+}
 
 export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: await headers(body),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, "Couldn't reach the server.");
+  }
+  if (response.status === 401) {
+    // The session ended: the app shows the sign-in screen at the same address.
+    await authClient.signOut();
+    throw new ApiError(401, "Sign in to continue.");
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
@@ -47,7 +65,13 @@ export const api = {
 
 export const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 10_000, refetchOnWindowFocus: false, retry: 1 },
+    // A refused token isn't asked again, so an ended session goes straight to the sign-in screen.
+    // Coming back to the tab shows other people's changes (concern 20).
+    queries: {
+      staleTime: 10_000,
+      refetchOnWindowFocus: true,
+      retry: (failures, error) => !isSignedOut(error) && failures < 1,
+    },
   },
 });
 

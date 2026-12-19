@@ -16,7 +16,9 @@ const contact: ContactDetail = {
   organization_name: "Acme",
   status: "Qualified",
   created_at: "2026-12-01T10:00:00",
+  created_by: null,
   updated_at: "2026-12-01T10:00:00",
+  updated_by: null,
   deals: [
     {
       id: 21,
@@ -161,4 +163,15 @@ test("cancelling the delete stays on the contact", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   expect(screen.getByRole("heading", { name: /Ada Lovelace/ })).toBeInTheDocument();
+});
+
+test("shows who added the contact and who last changed it", async () => {
+  const dana = { id: "dana", name: "Dana Ortiz", initials: "DO" };
+  const sam = { id: "sam", name: "Sam Lee", initials: "SL" };
+  setup(7, {
+    "GET /api/contacts/7": { ...contact, created_by: dana, updated_by: sam, updated_at: "2026-12-15T09:00:00" },
+  });
+  await screen.findByRole("heading", { name: /Ada Lovelace/ });
+  expect(detail("Added")).toHaveTextContent("Dana Ortiz · ");
+  expect(detail("Last changed")).toHaveTextContent("Sam Lee · 15.12.2026");
 });

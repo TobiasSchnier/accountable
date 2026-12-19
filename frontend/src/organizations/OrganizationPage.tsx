@@ -5,6 +5,7 @@ import { ContactForm } from "../contacts/ContactForm";
 import { DealForm } from "../deals/DealForm";
 import { CloseDate } from "../deals/DealsPage";
 import { formatAmount } from "../format";
+import { authorRows } from "../people";
 import { StageBadge, StatusBadge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { DetailsPanel, LinkedList, RecordLayout, Stack, linkedRowClass } from "../ui/Details";
@@ -65,6 +66,7 @@ export function OrganizationPage() {
             ],
             ["Industry", org.industry],
             ["Notes", org.notes],
+            ...authorRows(org),
           ]}
           onEdit={() => setOpen("edit")}
           onDelete={() => setOpen("delete")}

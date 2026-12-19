@@ -1,13 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { test, expect, apiCreate, uniqueName } from "./fixtures";
+import { test, expect, api, apiCreate, uniqueName } from "./fixtures";
 
 test("running the seed after changes brings the sample data back", async ({ page }) => {
   const name = uniqueName("Made before the reset");
   await apiCreate(page, "/organizations", { name });
-  const halden = (await (await page.request.get("/api/organizations")).json()).find(
+  const halden = (await (await api(page).get("/organizations")).json()).find(
     (o: { name: string }) => o.name === "Halden Logistics",
   );
-  expect((await page.request.delete(`/api/organizations/${halden.id}`)).status()).toBe(204);
+  expect((await api(page).delete(`/organizations/${halden.id}`)).status()).toBe(204);
 
   await page.goto("/organizations");
   await expect(page.getByText(name)).toBeVisible();
@@ -24,9 +24,7 @@ test("running the seed after changes brings the sample data back", async ({ page
   await expect(page.getByText(name)).toHaveCount(0);
   await expect(page.getByText("25 organizations")).toBeVisible();
   const counts = await Promise.all(
-    ["organizations", "contacts", "deals"].map(
-      async (kind) => (await (await page.request.get(`/api/${kind}`)).json()).length,
-    ),
+    ["organizations", "contacts", "deals"].map(async (kind) => (await (await api(page).get(`/${kind}`)).json()).length),
   );
   expect(counts).toEqual([25, 75, 60]);
 });

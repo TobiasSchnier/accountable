@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, refreshAll } from "../api";
+import type { Authored } from "../people";
 import type { Stage } from "../rules";
 
-export type Deal = {
+export type Deal = Authored & {
   id: number;
   name: string;
   organization_id: number;
@@ -16,8 +17,6 @@ export type Deal = {
   position: number;
   is_late: boolean;
   expected_revenue: number;
-  created_at: string;
-  updated_at: string;
 };
 
 export type DealInput = {

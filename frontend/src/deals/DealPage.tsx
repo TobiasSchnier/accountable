@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { ApiError } from "../api";
 import { Timeline } from "../activities/Timeline";
 import { formatAmount, formatDate, formatPercent } from "../format";
+import { authorRows } from "../people";
 import { isOpen } from "../rules";
 import { LateBadge, StageBadge } from "../ui/Badge";
 import { DetailsPanel, RecordLayout } from "../ui/Details";
@@ -84,6 +85,7 @@ export function DealPage() {
                 <span className="muted">No close date</span>
               ),
             ],
+            ...authorRows(deal),
           ]}
           onEdit={() => setOpen("edit")}
           onDelete={() => setOpen("delete")}

@@ -6,7 +6,7 @@ from typing import Any
 from fastapi import APIRouter
 from sqlalchemy import Connection, select
 
-from backend.crm.activities import entry_query, newest_first
+from backend.crm.activities import entries, entry_query, newest_first
 from backend.crm.deals import OPEN_STAGES, is_late
 from backend.crm.schemas import Dashboard
 from backend.crm.tables import activities, deals
@@ -99,8 +99,7 @@ def _follow_ups(conn: Connection, today: date) -> dict:
         .order_by(activities.c.follow_up_date, activities.c.occurred_at, activities.c.id)
     )
     groups: dict[str, list] = {"overdue": [], "today": [], "upcoming": []}
-    for row in conn.execute(query):
-        entry = dict(row._mapping)
+    for entry in entries(conn, query):
         due = entry["follow_up_date"]
         group = "overdue" if due < today else "today" if due == today else "upcoming"
         groups[group].append(entry)
@@ -120,5 +119,5 @@ def dashboard():
             "months": months,
             "funnel": _funnel(all_deals),
             "follow_ups": _follow_ups(conn, today),
-            "recent": [dict(r._mapping) for r in conn.execute(newest_first(entry_query()).limit(10))],
+            "recent": entries(conn, newest_first(entry_query()).limit(10)),
         }

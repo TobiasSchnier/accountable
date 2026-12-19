@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { EntryIcon } from "../activities/EntryIcon";
 import type { TimelineEntry } from "../activities/queries";
 import { formatDateTime } from "../format";
+import { addedByName } from "../people";
 import { StageBadge } from "../ui/Badge";
 import { Panel } from "../ui/Panel";
 import styles from "./Dashboard.module.css";
@@ -41,6 +42,7 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
                 )}
                 {" · "}
                 <span className="mono">{formatDateTime(entry.occurred_at)}</span>
+                {` · ${addedByName(entry.created_by)}`}
               </div>
             </div>
           </li>

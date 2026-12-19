@@ -1,7 +1,7 @@
 import { NavLink } from "react-router";
 import { Building2, Kanban, Briefcase, LayoutDashboard, Users } from "lucide-react";
 import { formatDate, todayISO } from "../format";
-import { ModeSwitch } from "./ModeSwitch";
+import { Wordmark } from "./Wordmark";
 import styles from "./Sidebar.module.css";
 
 const SECTIONS = [
@@ -15,15 +15,7 @@ const SECTIONS = [
 export function Sidebar() {
   return (
     <aside className={styles.side}>
-      <div className={styles.brand}>
-        <div className={styles.mark} aria-hidden="true">
-          <i style={{ height: 12, background: "var(--green)" }} />
-          <i style={{ height: 19, background: "var(--marigold)" }} />
-          <i style={{ height: 26, background: "var(--coral)" }} />
-        </div>
-        <div className={styles.word}>Accountable</div>
-      </div>
-      <div className={styles.tagline}>Sales, accounted for.</div>
+      <Wordmark />
       <nav className={styles.nav} aria-label="Sections">
         {SECTIONS.map(({ to, label, icon: Icon, end }) => (
           <NavLink
@@ -41,7 +33,6 @@ export function Sidebar() {
         <div className={styles.todayLabel}>Today</div>
         <div className={styles.todayValue}>{formatDate(todayISO())}</div>
       </div>
-      <ModeSwitch />
     </aside>
   );
 }

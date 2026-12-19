@@ -6,8 +6,10 @@
   ],
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
-    "dev:api": "uv run uvicorn backend.main:app --port 8000 --reload --reload-dir backend",
+    "dev:api": "uv run uvicorn backend.local:app --port 8000 --reload --reload-dir backend",
     "dev:web": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "start": "uv run uvicorn backend.main:app --port 8000",
     "seed": "uv run python -m backend.seed",
     "test": "node scripts/test.mjs",
     "test:unit": "npm run test -w frontend",

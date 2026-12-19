@@ -1,5 +1,9 @@
 import { Outlet, createBrowserRouter } from "react-router";
+import { SignInPage } from "./auth/SignInPage";
+import { useSession } from "./auth/session";
 import { Sidebar } from "./ui/Sidebar";
+import { LoadError } from "./ui/States";
+import { TopBar } from "./ui/TopBar";
 import { Toasts } from "./ui/Toasts";
 import { DashboardPage } from "./dashboard/DashboardPage";
 import { OrganizationsPage } from "./organizations/OrganizationsPage";
@@ -12,13 +16,18 @@ import { PipelinePage } from "./pipeline/PipelinePage";
 import { NotFoundPage } from "./ui/NotFoundPage";
 import styles from "./App.module.css";
 
+/** Signed out, every address shows the sign-in screen. Signed in, the sidebar, the top bar and the page. */
 function Layout() {
+  const { status } = useSession();
+  if (status === "signedOut") return <SignInPage />;
+  if (status === "loading") return null;
   return (
     <div className={styles.app}>
       <Sidebar />
-      <main className={styles.main}>
-        <Outlet />
-      </main>
+      <div className={styles.content}>
+        <TopBar />
+        <main className={styles.main}>{status === "unavailable" ? <LoadError what="page" /> : <Outlet />}</main>
+      </div>
       <Toasts />
     </div>
   );

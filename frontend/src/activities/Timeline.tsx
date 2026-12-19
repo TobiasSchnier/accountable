@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { Check, FileText, Briefcase, Mail, Phone } from "lucide-react";
 import { formatDate, formatDateTime, todayISO } from "../format";
+import { addedByName } from "../people";
 import { isOverdue, type LoggedType } from "../rules";
 import { StageBadge } from "../ui/Badge";
 import { Button } from "../ui/Button";
@@ -110,7 +111,7 @@ function Entry({ entry, showDeal, onEdit, onDelete }: EntryProps) {
           </div>
           <div className={styles.meta}>
             {source}
-            <span className="mono">{formatDateTime(entry.occurred_at)}</span>
+            <WhenAndWho entry={entry} />
           </div>
         </div>
       </li>
@@ -124,7 +125,7 @@ function Entry({ entry, showDeal, onEdit, onDelete }: EntryProps) {
         <div className={styles.text}>{entry.description}</div>
         <div className={styles.meta}>
           {source}
-          <span className="mono">{formatDateTime(entry.occurred_at)}</span>
+          <WhenAndWho entry={entry} />
         </div>
         {entry.follow_up_date ? <FollowUp entry={entry} /> : null}
       </div>
@@ -136,6 +137,15 @@ function Entry({ entry, showDeal, onEdit, onDelete }: EntryProps) {
         ]}
       />
     </li>
+  );
+}
+
+/** Such as "13.12.2026 14:30 · Dana Ortiz". */
+function WhenAndWho({ entry }: { entry: TimelineEntry }) {
+  return (
+    <span>
+      <span className="mono">{formatDateTime(entry.occurred_at)}</span> · {addedByName(entry.created_by)}
+    </span>
   );
 }
 

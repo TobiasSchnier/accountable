@@ -13,14 +13,16 @@ Then, in this folder:
 | Command | What it does |
 |---|---|
 | `npm install` | Once, after cloning. It also installs the pre-commit hook |
-| `npm run dev` | Starts the app. Open http://localhost:5173 |
-| `npm run seed` | Resets the data to the sample data. If the app is running, refresh the browser afterwards |
+| `npm run dev` | Starts the app with a local database and a stand-in for sign-in. Open http://localhost:5173 and sign in as `dana@accountable.example` or `sam@accountable.example`, password `accountable` |
+| `npm run seed` | Resets the local data to the sample data. If the app is running, refresh the browser afterwards |
+| `npm run build`, then `npm start` | Runs the built app at http://localhost:8000 against Supabase, as Render does. Needs the three settings in `.env` (see `.env.example`) |
+| `npm run seed -- --supabase` | Deletes every record in Supabase and loads the sample data, after you type `yes` |
 | `npm test` | Runs every suite even if one fails (typecheck, Vitest, pytest, Playwright in your installed Google Chrome), prints a PASS/FAIL summary and fails if any suite failed |
 | `npm run check` | Runs every check: formatting, lint, complexity, types, secrets, then `npm test` with 80% unit coverage. Do this before calling work done |
 | `npm run check:quick` | The same without the end-to-end tests |
 | `npm run format` | Fixes the formatting of the frontend and the backend |
 
-The data lives in `data/accountable.db`. The tests use databases of their own, so they never touch it.
+Locally the data lives in `data/accountable.db`. The tests use databases of their own, so they never touch it, and never reach Supabase. The team's data is in Supabase, and the app runs on Render (`render.yaml`).
 
 ## Progress
 
@@ -213,4 +215,34 @@ Seen once so far, to watch for:
 - The spec now describes the product as it will be once `multi-user` is merged: sign-in through Supabase with a local stand-in, who added and last changed each record, search in a new top bar, the user menu with Light, Dark and System, Postgres on Supabase, and Render.
 - New area files: `docs/specs/users.md`, `docs/specs/search.md` and `docs/specs/deployment.md`. Changed: `docs/spec.md` (problem, product, index, scope), `shared.md`, `deals.md`, `pipeline.md`, `activities.md`, `dashboard.md`, `visual-design.md`, `architecture.md`, `sample-data.md` and `quality.md`. `organizations.md` and `contacts.md` are unchanged: what they gain comes from `shared.md` and `users.md`.
 - New concerns 16 to 24. Concerns 8, 11 and 14 are rewritten for the team, the server's time zone and the System theme. The person confirmed these decisions, including Europe/Berlin as the team's time zone.
-- Not built yet. `docs/TECH_STACK.md` and the "Run it" section above still describe the app as it runs today, on one computer.
+- Not built yet at the time. Built below.
+
+## Build: multi-user (19.12.2026)
+
+All three phases of `docs/changes/multi-user/plan.md` are built, with the tests in its Proof section.
+
+- **Phase 1, sign-in and the database:**
+  - Settings, Alembic migrations (`0001` the records, `0002` people, who added and changed each record, and row level security on Postgres), the token check on every `/api` route, the local stand-in with Dana and Sam, `GET /api/me`, the sample data loaded only once, and FastAPI serving the built frontend with the Supabase settings in the page.
+  - Who added and last changed each record, on the record pages, the timelines and the recent activity.
+  - The sign-in screen, the session, the token on every API request, the sign-in gate and the top bar.
+  - Every end-to-end test runs signed in as Dana through the stand-in. `signedOut` and `signInAs(page, "sam")` cover the rest.
+  - `render.yaml`, `.env.example`, `npm run build` and `npm start`. `docs/TECH_STACK.md` and the ui-check agent are updated. `.github/workflows/ci.yml` needed no change: CI uses the stand-in and no secrets.
+- **Phase 2, search:** `GET /api/search`, and the search box with Ctrl/Cmd+K, groups, "and 7 more", the match in semibold and the keyboard.
+- **Phase 3, the user menu:** Light, Dark and System, with System worked out before the page is drawn and followed while it changes, and Sign out. The sidebar's dark mode switch is gone. `e2e/mode.spec.ts` became `e2e/theme.spec.ts`.
+- **Checks:** `npm run check` passes, all 11 checks: 250 pytest tests (98.8% coverage), 530 Vitest tests (98.7% of statements) and 66 Playwright tests.
+
+### Differences from the plan
+
+- The CRM routes are gathered in `backend/crm/router.py`, not in `backend/crm/__init__.py`, to avoid an import cycle between `backend/people.py` and the `crm` package. The helpers that stamp who added and changed a record are in `backend/people.py`.
+- The stand-in's signing key is kept in `local-signing-key.pem` beside the local database. gitleaks allows that file, as the person agreed.
+- The wordmark moved out of the sidebar into `ui/Wordmark.tsx`, so the sign-in screen uses it too.
+- The app reloads what it shows when its window gets the focus again, so changes made by others appear (TanStack Query's `refetchOnWindowFocus`, which was off).
+- With the stand-in, its note replaces the "No account yet?" note on the sign-in screen, and a wrong local password answers 400.
+- Search waits for a 150 ms pause in typing. The arrow keys go round from the last result to the first.
+- The API tests can run against a local Postgres through `ACCOUNTABLE_TEST_DATABASE_URL`, but that hasn't been tried: Docker wasn't running.
+
+### Still to do
+
+- Fill in `.env` with `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, then `npm run build` and `npm start` against Supabase, and check Supabase's security advisors. Not run yet.
+- Set up the Render service from `render.yaml` and enter the three settings in its dashboard.
+- The reviewer and ui-check subagents, then `docs/IMPROVE.md`.

@@ -24,7 +24,9 @@ const base: Deal = {
   is_late: false,
   expected_revenue: 0,
   created_at: "2026-12-01T10:00:00",
+  created_by: null,
   updated_at: "2026-12-01T10:00:00",
+  updated_by: null,
 };
 
 const deals: Deal[] = [

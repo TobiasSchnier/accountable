@@ -1,0 +1,13 @@
+/* On the page background with no line under it, so it reads as part of the page. */
+.bar {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}

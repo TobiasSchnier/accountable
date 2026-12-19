@@ -28,7 +28,9 @@ function entry(overrides: Partial<TimelineEntry>): TimelineEntry {
     from_stage: null,
     to_stage: null,
     created_at: "2026-12-10T09:30:00",
+    created_by: null,
     updated_at: "2026-12-10T09:30:00",
+    updated_by: null,
     ...overrides,
   };
 }
@@ -250,4 +252,17 @@ test("a follow-up that can't be updated says so", async () => {
   });
   await userEvent.click(await screen.findByRole("checkbox", { name: /Mark follow-up due/ }));
   await expectToast("Couldn't update the follow-up. Try again.");
+});
+
+test("each entry, stage changes too, shows who added it after the date and time", async () => {
+  const sam = { id: "sam", name: "Sam Lee", initials: "SL" };
+  setup({ dealId: 5 }, [
+    entry({ id: 2, created_by: sam, occurred_at: "2026-12-12T14:05:00" }),
+    entry({ id: 1, type: "stage_change", description: "", from_stage: "New", to_stage: "Qualified", created_by: sam }),
+    entry({ id: 3, description: "From the sample data" }),
+  ]);
+  const items = await screen.findAllByRole("listitem");
+  expect(items[0]).toHaveTextContent("12.12.2026 14:05 · Sam Lee");
+  expect(items[1]).toHaveTextContent("10.12.2026 09:30 · Sam Lee");
+  expect(items[2]).toHaveTextContent("10.12.2026 09:30 · Sample data");
 });

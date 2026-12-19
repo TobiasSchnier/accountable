@@ -23,7 +23,7 @@ export default defineConfig({
   projects: [{ name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } }],
   webServer: [
     {
-      command: `uv run python -m backend.seed && uv run uvicorn backend.main:app --port ${API_PORT}`,
+      command: `uv run python -m backend.seed && uv run uvicorn backend.local:app --port ${API_PORT}`,
       url: `http://127.0.0.1:${API_PORT}/api/health`,
       env: { ACCOUNTABLE_DB: "e2e/.data/e2e.db" },
       reuseExistingServer: false,

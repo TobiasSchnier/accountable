@@ -1,48 +1,116 @@
 import { afterEach, vi } from "vitest";
-import { applyMode, readMode, saveMode, shownMode } from "./theme";
+import { applyMode, chooseTheme, followSystem, modeFor, readTheme, saveTheme, systemMode } from "./theme";
+
+type Listener = () => void;
+
+/** Stands in for the device's light or dark setting, which jsdom doesn't have. */
+function fakeDevice(dark: boolean) {
+  const listeners = new Set<Listener>();
+  const query = {
+    get matches() {
+      return dark;
+    },
+    addEventListener: (_: string, listener: Listener) => listeners.add(listener),
+    removeEventListener: (_: string, listener: Listener) => listeners.delete(listener),
+  };
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => query),
+  );
+  return {
+    listeners,
+    turn(nowDark: boolean) {
+      dark = nowDark;
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
+
+const shown = () => document.documentElement.dataset.theme;
 
 afterEach(() => {
   vi.restoreAllMocks();
-  localStorage.clear();
+  vi.unstubAllGlobals();
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.removeAttribute("style");
 });
 
-test("it reads light mode when nothing is saved", () => {
-  expect(readMode()).toBe("light");
+test("no saved choice means System", () => {
+  expect(readTheme()).toBe("system");
 });
 
-test("it reads dark mode after saving dark, and light after saving light", () => {
-  saveMode("dark");
-  expect(readMode()).toBe("dark");
-  saveMode("light");
-  expect(readMode()).toBe("light");
+test("an earlier light or dark choice is kept, under the same key", () => {
+  localStorage.setItem("accountable-mode", "dark");
+  expect(readTheme()).toBe("dark");
+  localStorage.setItem("accountable-mode", "light");
+  expect(readTheme()).toBe("light");
 });
 
-test("it reads light mode when the saved value is anything else", () => {
-  saveMode("dark");
-  localStorage.setItem(localStorage.key(0)!, "midnight");
-  expect(readMode()).toBe("light");
+test("a choice is saved, and an unknown value means System", () => {
+  saveTheme("dark");
+  expect(readTheme()).toBe("dark");
+  saveTheme("system");
+  expect(readTheme()).toBe("system");
+  localStorage.setItem("accountable-mode", "midnight");
+  expect(readTheme()).toBe("system");
 });
 
-test("it reads light mode, and saving doesn't throw, when local storage throws", () => {
+test("storage that throws means System, and saving doesn't throw", () => {
   vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
     throw new Error("blocked");
   });
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
     throw new Error("full");
   });
-  expect(readMode()).toBe("light");
-  expect(() => saveMode("dark")).not.toThrow();
+  expect(readTheme()).toBe("system");
+  expect(() => saveTheme("dark")).not.toThrow();
 });
 
-test("applying a mode sets data-theme and color-scheme on <html>", () => {
+test("System is the device's setting, and light where the browser can't tell", () => {
+  fakeDevice(true);
+  expect(systemMode()).toBe("dark");
+  expect(modeFor("system")).toBe("dark");
+  expect(modeFor("light")).toBe("light");
+  vi.stubGlobal("matchMedia", undefined);
+  expect(systemMode()).toBe("light");
+});
+
+test("applying a mode sets the attribute and the color scheme", () => {
   applyMode("dark");
-  expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+  expect(shown()).toBe("dark");
   expect(document.documentElement.style.colorScheme).toBe("dark");
-  expect(shownMode()).toBe("dark");
-  applyMode("light");
-  expect(document.documentElement).toHaveAttribute("data-theme", "light");
-  expect(document.documentElement.style.colorScheme).toBe("light");
-  expect(shownMode()).toBe("light");
+});
+
+test("choosing saves and shows the choice", () => {
+  fakeDevice(true);
+  chooseTheme("light");
+  expect(readTheme()).toBe("light");
+  expect(shown()).toBe("light");
+  chooseTheme("system");
+  expect(shown()).toBe("dark");
+});
+
+test("while System is chosen the page follows the device as it changes, and stops when asked", () => {
+  const device = fakeDevice(false);
+  chooseTheme("system");
+  const stop = followSystem();
+  device.turn(true);
+  expect(shown()).toBe("dark");
+  device.turn(false);
+  expect(shown()).toBe("light");
+  stop();
+  expect(device.listeners.size).toBe(0);
+});
+
+test("a light or dark choice ignores the device", () => {
+  const device = fakeDevice(false);
+  chooseTheme("light");
+  followSystem();
+  device.turn(true);
+  expect(shown()).toBe("light");
+});
+
+test("following does nothing where the browser can't tell", () => {
+  vi.stubGlobal("matchMedia", undefined);
+  expect(() => followSystem()()).not.toThrow();
 });

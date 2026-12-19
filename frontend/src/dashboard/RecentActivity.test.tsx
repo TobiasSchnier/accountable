@@ -18,7 +18,9 @@ function activity(overrides: Partial<TimelineEntry>): TimelineEntry {
     from_stage: null,
     to_stage: null,
     created_at: "2026-12-10T09:30:00",
+    created_by: null,
     updated_at: "2026-12-10T09:30:00",
+    updated_by: null,
     ...overrides,
   };
 }
@@ -63,4 +65,14 @@ test("a stage change shows the two stages as a move", () => {
     }),
   ]);
   expect(screen.getByRole("listitem")).toHaveTextContent("Stage changeMoved from Proposal→ to Negotiation");
+});
+
+test("each entry shows who added it after the date and time", () => {
+  setup([
+    activity({ id: 2, created_by: { id: "dana", name: "Dana Ortiz", initials: "DO" } }),
+    activity({ id: 1, description: "From the sample data" }),
+  ]);
+  const [byDana, sample] = screen.getAllByRole("listitem");
+  expect(byDana).toHaveTextContent("10.12.2026 09:30 · Dana Ortiz");
+  expect(sample).toHaveTextContent("10.12.2026 09:30 · Sample data");
 });

@@ -6,16 +6,22 @@
     <link rel="icon" href="data:," />
     <title>Accountable</title>
     <script>
-      // Applies a saved dark mode before the page is drawn, so light mode never flashes (spec concern 14).
-      // The key and the two attributes are the same as in src/theme.ts.
-      try {
-        if (localStorage.getItem("accountable-mode") === "dark") {
-          document.documentElement.dataset.theme = "dark";
-          document.documentElement.style.colorScheme = "dark";
+      // Applies the theme before the page is drawn, so the wrong mode never flashes (spec concern 14).
+      // The key, the values and the two attributes are the same as in src/theme.ts. No saved light or dark
+      // choice means System, which follows the device.
+      (function () {
+        var mode = "light";
+        try {
+          var saved = localStorage.getItem("accountable-mode");
+          if (saved === "light" || saved === "dark") mode = saved;
+          else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) mode = "dark";
+        } catch (e) {
+          // Storage can't be read: System.
+          if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) mode = "dark";
         }
-      } catch {
-        // Storage can't be read: light mode.
-      }
+        document.documentElement.dataset.theme = mode;
+        document.documentElement.style.colorScheme = mode;
+      })();
     </script>
   </head>
   <body>

@@ -21,7 +21,9 @@ const contact: Contact = {
   organization_name: "Acme",
   status: "Qualified",
   created_at: "2026-12-01T10:00:00",
+  created_by: null,
   updated_at: "2026-12-01T10:00:00",
+  updated_by: null,
 };
 
 afterEach(() => {

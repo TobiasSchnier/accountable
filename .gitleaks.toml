@@ -1,7 +1,11 @@
-# Gitleaks' default rules, plus one exception: .env holds local keys, is git-ignored and never committed.
+# Gitleaks' default rules, plus two exceptions for git-ignored local files that are never committed.
 [extend]
 useDefault = true
 
 [[allowlists]]
-description = "The git-ignored .env"
+description = "The git-ignored settings file with the local keys"
 paths = ['''^\.env$''']
+
+[[allowlists]]
+description = "The local sign-in stand-in's signing key, made beside the git-ignored local database"
+paths = ['''(^|/)local-signing-key\.pem$''']

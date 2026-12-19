@@ -4,7 +4,7 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 
 ## Decisions
 
-24. **Sample data on Supabase only once.** The team's real records go into Supabase, so the sample data mustn't come back. If it were loaded whenever the tables are empty, a team that had deleted everything would get it back on the next start. *Decision:* the backend loads the sample data the first time it starts on a new database, and records that it did. It never loads it again on its own, even if every record is deleted. Only `npm run seed -- --supabase` loads it again.
+24. **Sample data on Supabase only once.** The team's real records go into Supabase, so the sample data mustn't come back. If it were loaded whenever the tables are empty, a team that had deleted everything would get it back on the next start. *Decision:* the backend loads the sample data the first time it starts on a new database, and records that it did. It never loads it again on its own, even if every record is deleted. Only `npm run seed -- --supabase` loads it again. A database that already has records but no such note, such as a local file from before this rule, gets the note without the sample data.
 
 ## Sample data
 

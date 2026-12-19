@@ -6,6 +6,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import Connection, and_, delete, func, insert, select, update
 
+from backend.auth import CurrentPerson, Person
 from backend.crm.schemas import (
     DealDeletePreview,
     DealIn,
@@ -16,6 +17,7 @@ from backend.crm.schemas import (
 )
 from backend.crm.tables import activities, contacts, deals, organizations
 from backend.db import get_engine, insert_row
+from backend.people import added_by, authors_out, changed_by, differs, with_authors
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -43,9 +45,9 @@ def now() -> datetime:
 
 
 def apply_stage_change(
-    conn: Connection, deal_id: int | None, before: dict[str, Any] | None, after: dict[str, Any]
+    conn: Connection, person: Person, deal_id: int | None, before: dict[str, Any] | None, after: dict[str, Any]
 ) -> dict[str, Any]:
-    """Returns `after` with the stage rules applied, and records their side effects.
+    """Returns `after` with the stage rules applied, and records their side effects as `person`'s.
 
     `before` is the stored deal, or None when the deal is being created. `after` holds the
     submitted values: stage, probability (None for "not given"), close_date and contact_id.
@@ -63,7 +65,7 @@ def apply_stage_change(
         if not is_open(stage) and values.get("close_date") is None:
             values["close_date"] = today
         if stage == "Won":
-            _make_customer(conn, values.get("contact_id"))
+            _make_customer(conn, person, values.get("contact_id"))
         return values
 
     if stage == before["stage"]:
@@ -82,7 +84,7 @@ def apply_stage_change(
         values["close_date"] = None
 
     if stage == "Won":
-        _make_customer(conn, values.get("contact_id"))
+        _make_customer(conn, person, values.get("contact_id"))
 
     conn.execute(
         insert(activities).values(
@@ -92,17 +94,19 @@ def apply_stage_change(
             occurred_at=now(),
             from_stage=before["stage"],
             to_stage=stage,
+            **added_by(person),
         )
     )
     return values
 
 
-def _make_customer(conn: Connection, contact_id: int | None) -> None:
+def _make_customer(conn: Connection, person: Person, contact_id: int | None) -> None:
+    """Counts as a change to the contact by whoever won the deal (concern 17)."""
     if contact_id is not None:
         conn.execute(
             update(contacts)
             .where(contacts.c.id == contact_id, contacts.c.status != "Customer")
-            .values(status="Customer")
+            .values(status="Customer", **changed_by(person))
         )
 
 
@@ -131,15 +135,16 @@ def bottom_position(conn: Connection, stage: str) -> int:
 def deal_query():
     org = organizations.alias("org")
     person = contacts.alias("person")
-    return (
+    query = (
         select(deals, org.c.name.label("organization_name"), person.c.name.label("contact_name"))
         .join(org, org.c.id == deals.c.organization_id)
         .outerjoin(person, person.c.id == deals.c.contact_id)
     )
+    return with_authors(query, deals)
 
 
 def deal_out(row) -> dict[str, Any]:
-    data = dict(row._mapping)
+    data = authors_out(row._mapping)
     data["is_late"] = is_late(data["stage"], data["close_date"])
     data["expected_revenue"] = data["value"] * data["probability"] / 100
     return data
@@ -192,12 +197,12 @@ def list_deals():
 
 
 @router.post("", response_model=DealRow, status_code=201)
-def create_deal(body: DealIn):
+def create_deal(body: DealIn, person: CurrentPerson):
     with get_engine().begin() as conn:
         contact_id = _check_links(conn, body, None)
-        values = apply_stage_change(conn, None, None, {**body.model_dump(), "contact_id": contact_id})
+        values = apply_stage_change(conn, person, None, None, {**body.model_dump(), "contact_id": contact_id})
         values["position"] = bottom_position(conn, values["stage"])
-        deal_id = insert_row(conn, deals, **values)
+        deal_id = insert_row(conn, deals, **values, **added_by(person))
         return get_deal(conn, deal_id)
 
 
@@ -208,25 +213,31 @@ def read_deal(deal_id: int):
 
 
 @router.put("/{deal_id}", response_model=DealRow)
-def update_deal(deal_id: int, body: DealIn):
+def update_deal(deal_id: int, body: DealIn, person: CurrentPerson):
     with get_engine().begin() as conn:
         before = get_deal(conn, deal_id)
         contact_id = _check_links(conn, body, before)
-        values = apply_stage_change(conn, deal_id, before, {**body.model_dump(), "contact_id": contact_id})
+        values = apply_stage_change(conn, person, deal_id, before, {**body.model_dump(), "contact_id": contact_id})
         # A won or lost deal keeps its close date, or the dashboard couldn't count it (spec section 2).
         if not is_open(values["stage"]) and values["close_date"] is None:
             raise FieldErrors({"close_date": CLOSE_DATE_REQUIRED})
-        if values["stage"] != before["stage"]:
+        if not differs(before, values):
+            return before
+        stage_changed = values["stage"] != before["stage"]
+        if stage_changed:
             values["position"] = bottom_position(conn, values["stage"])
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
-        if values["stage"] != before["stage"]:
+        conn.execute(update(deals).where(deals.c.id == deal_id).values(**values, **changed_by(person)))
+        if stage_changed:
             renumber(conn, column_ids(conn, before["stage"]))
         return get_deal(conn, deal_id)
 
 
 @router.post("/{deal_id}/move", response_model=MoveOut)
-def move_deal(deal_id: int, body: MoveIn):
-    """Puts the card at `index` in the `stage` column and applies the stage rules if the stage changed."""
+def move_deal(deal_id: int, body: MoveIn, person: CurrentPerson):
+    """Puts the card at `index` in the `stage` column and applies the stage rules if the stage changed.
+
+    Only a change of stage counts as a change to the deal: positions aren't shown (concern 17).
+    """
     with get_engine().begin() as conn:
         before = get_deal(conn, deal_id)
         if body.stage != before["stage"]:
@@ -236,8 +247,8 @@ def move_deal(deal_id: int, body: MoveIn):
                 "close_date": before["close_date"],
                 "contact_id": before["contact_id"],
             }
-            values = apply_stage_change(conn, deal_id, before, after)
-            conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
+            values = apply_stage_change(conn, person, deal_id, before, after)
+            conn.execute(update(deals).where(deals.c.id == deal_id).values(**values, **changed_by(person)))
             renumber(conn, column_ids(conn, before["stage"], leave_out=deal_id))
         ids = column_ids(conn, body.stage, leave_out=deal_id)
         ids.insert(min(body.index, len(ids)), deal_id)

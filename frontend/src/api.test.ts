@@ -1,5 +1,6 @@
 import { afterEach, vi } from "vitest";
-import { api, ApiError, queryClient, refreshAll } from "./api";
+import { api, ApiError, isSignedOut, queryClient, refreshAll } from "./api";
+import { authClient, LOCAL_TOKEN_KEY } from "./auth/client";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -24,7 +25,42 @@ async function failure(promise: Promise<unknown>): Promise<ApiError> {
 test("a GET goes to /api and returns the JSON, with no body", async () => {
   const fetch = respond(() => json([{ id: 1 }]));
   await expect(api.get("/deals")).resolves.toEqual([{ id: 1 }]);
-  expect(fetch).toHaveBeenCalledWith("/api/deals", { method: "GET", headers: undefined, body: undefined });
+  expect(fetch).toHaveBeenCalledWith("/api/deals", { method: "GET", headers: {}, body: undefined });
+});
+
+test("every request carries the signed-in person's token", async () => {
+  localStorage.setItem(LOCAL_TOKEN_KEY, "dana-token");
+  const fetch = respond(() => json({}));
+  await api.put("/deals/7", { name: "Fleet" });
+  expect(fetch.mock.calls[0][1]?.headers).toEqual({
+    Authorization: "Bearer dana-token",
+    "Content-Type": "application/json",
+  });
+});
+
+test("a refused token signs out and isn't asked again", async () => {
+  localStorage.setItem(LOCAL_TOKEN_KEY, "expired-token");
+  const fetch = respond(() => json({ detail: "Sign in to continue." }, 401));
+  const signedOut = vi.fn();
+  const stop = authClient.onChange(signedOut);
+  const failed = await queryClient
+    .fetchQuery({ queryKey: ["deals"], queryFn: () => api.get("/deals") })
+    .catch((e: unknown) => e);
+  stop();
+  expect(failed).toMatchObject({ status: 401, message: "Sign in to continue." });
+  expect(isSignedOut(failed)).toBe(true);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(localStorage.getItem(LOCAL_TOKEN_KEY)).toBeNull();
+  expect(signedOut).toHaveBeenCalledWith(false);
+});
+
+test("other failures are tried once more", async () => {
+  const fetch = respond(() => json({}, 500));
+  const retry = queryClient.getDefaultOptions().queries?.retry as (failures: number, error: unknown) => boolean;
+  expect(retry(0, new ApiError(500, "Oops"))).toBe(true);
+  expect(retry(1, new ApiError(500, "Oops"))).toBe(false);
+  expect(retry(0, new ApiError(401, "Sign in"))).toBe(false);
+  expect(fetch).not.toHaveBeenCalled();
 });
 
 test("a body is sent as JSON", async () => {

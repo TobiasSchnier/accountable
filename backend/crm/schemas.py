@@ -56,6 +56,21 @@ class Input(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
 
+class Person(BaseModel):
+    """Who added or changed a record. Null for the sample data."""
+
+    id: str
+    name: str
+    initials: str
+
+
+class Authored(BaseModel):
+    created_at: datetime
+    created_by: Person | None
+    updated_at: datetime
+    updated_by: Person | None
+
+
 # Organizations
 
 
@@ -81,14 +96,12 @@ class OrganizationIn(Input):
         return value
 
 
-class OrganizationRow(BaseModel):
+class OrganizationRow(Authored):
     id: int
     name: str
     website: str | None
     industry: str | None
     notes: str | None
-    created_at: datetime
-    updated_at: datetime
 
 
 class OrganizationListItem(OrganizationRow):
@@ -137,7 +150,7 @@ class ContactIn(Input):
     status: Status = "Lead"
 
 
-class ContactRow(BaseModel):
+class ContactRow(Authored):
     id: int
     name: str
     email: str | None
@@ -146,8 +159,6 @@ class ContactRow(BaseModel):
     organization_id: int | None
     organization_name: str | None
     status: Status
-    created_at: datetime
-    updated_at: datetime
 
 
 class ContactDeal(OrganizationDeal):
@@ -176,7 +187,7 @@ class DealIn(Input):
     close_date: OptionalDate = None
 
 
-class DealRow(BaseModel):
+class DealRow(Authored):
     id: int
     name: str
     organization_id: int
@@ -190,8 +201,6 @@ class DealRow(BaseModel):
     position: int
     is_late: bool
     expected_revenue: float
-    created_at: datetime
-    updated_at: datetime
 
 
 class DealDeletePreview(BaseModel):
@@ -233,7 +242,7 @@ class DonePatch(Input):
     done: bool
 
 
-class ActivityRow(BaseModel):
+class ActivityRow(Authored):
     id: int
     type: ActivityType
     contact_id: int | None
@@ -244,8 +253,6 @@ class ActivityRow(BaseModel):
     done: bool
     from_stage: Stage | None
     to_stage: Stage | None
-    created_at: datetime
-    updated_at: datetime
 
 
 class TimelineEntry(ActivityRow):

@@ -1,15 +1,14 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { api, refreshAll } from "../api";
+import type { Authored } from "../people";
 import type { Stage, Status } from "../rules";
 
-export type Organization = {
+export type Organization = Authored & {
   id: number;
   name: string;
   website: string | null;
   industry: string | null;
   notes: string | null;
-  created_at: string;
-  updated_at: string;
 };
 
 export type OrganizationListItem = Organization & {

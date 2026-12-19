@@ -17,7 +17,9 @@ function makeContact(id: number, name: string, status: Contact["status"], organi
     organization_name: organization?.[1] ?? null,
     status,
     created_at: "2026-12-01T10:00:00",
+    created_by: null,
     updated_at: "2026-12-01T10:00:00",
+    updated_by: null,
   };
 }
 

@@ -17,7 +17,9 @@ function makeOrganization(id: number, name: string, extra: Partial<OrganizationL
     open_deal_count: 0,
     open_value: 0,
     created_at: "2026-12-01T10:00:00",
+    created_by: null,
     updated_at: "2026-12-01T10:00:00",
+    updated_by: null,
     ...extra,
   };
 }

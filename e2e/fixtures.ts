@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { test as base, expect, request, type Locator, type Page } from "@playwright/test";
 
 const APP_URL = "http://127.0.0.1:5180";
@@ -229,4 +230,15 @@ export async function apiCreate<T = { id: number; name: string }>(
   const response = await api(page).post(path, body);
   expect(response.status(), await response.text()).toBe(201);
   return (await response.json()) as T;
+}
+
+/**
+ * Runs the seed on the test database, which empties it and loads the sample data again, and returns what it printed.
+ * For a test that must not see the records earlier tests left.
+ */
+export function resetSampleData(): string {
+  return execFileSync("uv", ["run", "python", "-m", "backend.seed"], {
+    env: { ...process.env, ACCOUNTABLE_DB: "e2e/.data/e2e.db" },
+    encoding: "utf8",
+  });
 }

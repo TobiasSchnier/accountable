@@ -277,13 +277,12 @@ The reviewer's nits, not fixed:
 Found after the review:
 
 - The person noticed `render.yaml` named no region, so Render would have put the service in Oregon, far from the Supabase project in Frankfurt. It now says `region: frankfurt`, and `deployment.md` says so.
-- `e2e/layout.spec.ts`, "from 1280 wide every table fits its panel", failed once in six runs of the full suite: the Contacts table scrolled sideways. It passed 15 of 15 runs on its own, so it seems to depend on records earlier tests leave. Not fixed.
+- `e2e/layout.spec.ts`, "from 1280 wide every table fits its panel", failed once in six runs of the full suite: the Contacts table scrolled sideways. It passed 15 of 15 runs on its own, so it seems to depend on records earlier tests leave. Fixed in "CI fix" below.
 
 ### Still to do
 
 - Set up the Render service from `render.yaml` and enter the three settings in its dashboard.
 - Switch on leaked password protection in Supabase Auth, as the security advisors suggest.
-- Fix the flaky layout test above.
 
 ## Harness: improve after multi-user (19.12.2026)
 
@@ -304,3 +303,12 @@ Seen once so far, to watch for:
 - A config file that leaves a setting to the service's default (Render's region).
 - A hard-coded list every new item must join (the tables that get row level security). A test guards it.
 - In dark mode, a dropdown that relied on its shadow vanished against black panels. Related to the faint New bar after dark mode, but the ui-check subagent caught it, and a contrast check on tokens wouldn't have.
+
+## CI fix: the table layout test (19.12.2026)
+
+CI failed on `e2e/layout.spec.ts`, "from 1280 wide every table fits its panel", the flaky test noted above.
+
+- Cause: a table column is never narrower than its longest word. At 1280 the Contacts table needs 952 of its 960 px with the sample data. The contacts earlier tests make have names from `uniqueName()`, such as "Tester mjc8x1a2b12", and the random part is wider than any word in the sample names, so the Name column grew by 9 to 11 px. Whether that tipped the table over 960 depended on the characters of the timestamp: 1 to 3.5 px over in 4 of 6 full runs, with the brand fonts loaded every time. So the test depended on what earlier tests left, which `AGENTS.md` rules out.
+- Fix: the test runs the seed first (`resetSampleData()` in `e2e/fixtures.ts`, which `reset.spec.ts` now uses too) and waits for the fonts before measuring. `layout.spec.ts` and `reset.spec.ts` passed 5 of 5 runs each, the full suite 3 of 3, and `npm run check` passes, all 11 checks.
+- Tried and dropped: letting long words break in the name columns (`overflow-wrap: anywhere`). The table then fits a contact called "Bartholomew Featherstonehaughville", but Chrome gives those columns less room, so "Administrator" and "Procurement" broke mid-word in the sample data at 1280. `shared.md` now says that a word too wide for its column still makes a table scroll at 1280.
+- Caught along the way: the stop hook's gitleaks check found 168 "secrets" in the git-ignored `test-results/`, the traces of failed tests and of tests still running, which hold the local stand-in's tokens. So `check:quick` fails while the end-to-end tests run beside it, or after a run with failures. A passing run leaves the folder empty.

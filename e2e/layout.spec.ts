@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import { test, expect, resetSampleData } from "./fixtures";
 
 const TABLES = [
   { path: "/organizations", sample: "Halden Logistics" },
@@ -13,34 +13,15 @@ const tablePanel = (page: Page) => page.locator("table").locator("..");
 const scrollsSideways = (page: Page) => tablePanel(page).evaluate((panel) => panel.scrollWidth > panel.clientWidth);
 
 test("from 1280 wide every table fits its panel", async ({ page }) => {
+  // The sample data, not what earlier tests left: a table is as wide as its longest words, and the names other
+  // tests make, such as "Tester mjc8x1a2b12", hold random words wider than any in the sample data.
+  resetSampleData();
   await page.setViewportSize({ width: 1280, height: 800 });
   for (const { path, sample } of TABLES) {
     await page.goto(path);
     await expect(page.getByRole("link", { name: sample })).toBeVisible();
-    const diag = await tablePanel(page).evaluate((panel) => {
-      const r = panel.getBoundingClientRect();
-      const t = panel.querySelector("table")!;
-      const out = Array.from(panel.querySelectorAll("*"))
-        .filter((el) => el.getBoundingClientRect().right > r.right + 0.5)
-        .slice(0, 8)
-        .map(
-          (el) =>
-            `${el.tagName}.${el.className}:${Math.round(el.getBoundingClientRect().right - r.right)}:${(el.textContent || "").slice(0, 40)}`,
-        );
-      const cols = Array.from(t.querySelectorAll("thead th")).map((th) => Math.round(th.getBoundingClientRect().width));
-      return {
-        sw: panel.scrollWidth,
-        cw: panel.clientWidth,
-        tw: t.getBoundingClientRect().width,
-        fonts: document.fonts.status,
-        loaded: Array.from(document.fonts)
-          .filter((f) => f.status !== "loaded")
-          .map((f) => `${f.family} ${f.weight} ${f.status}`),
-        cols,
-        out,
-      };
-    });
-    console.log("DIAG", path, JSON.stringify(diag));
+    // Measured in the brand fonts, not the wider fallback shown while they load.
+    await page.evaluate(() => document.fonts.ready);
     expect(await scrollsSideways(page), path).toBe(false);
   }
 });

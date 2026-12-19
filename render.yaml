@@ -5,6 +5,8 @@ services:
     name: accountable
     runtime: python
     plan: free
+    # Beside the Supabase project, which is in Frankfurt, so each query doesn't cross the Atlantic.
+    region: frankfurt
     buildCommand: pip install uv && uv sync --frozen && npm ci && npm run build
     startCommand: uv run uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /

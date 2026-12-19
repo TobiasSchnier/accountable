@@ -14,6 +14,8 @@ from sqlalchemy.exc import IntegrityError
 from backend import db
 from backend.crm.tables import activities, contacts, deals, organizations
 
+# Every table after the last migration. A new table fails the first test until it is added here, and then the
+# row level security test until its migration switches row level security on for it (concern 22).
 TABLES = ["organizations", "contacts", "deals", "activities", "people", "app_state", "alembic_version"]
 
 

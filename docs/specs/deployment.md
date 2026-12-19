@@ -4,7 +4,7 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 
 ## Decisions
 
-22. **Supabase's Data API and the publishable key.** Supabase offers every table in the `public` schema through its own Data API, and the browser holds the publishable key that unlocks it. *Decision:* every Accountable table has row level security switched on with no policies, so the Data API returns nothing. The backend connects with the database's own credentials in `DATABASE_URL`, which aren't held back by row level security, and is the only way to the data.
+22. **Supabase's Data API and the publishable key.** Supabase offers every table in the `public` schema through its own Data API, and the browser holds the publishable key that unlocks it. *Decision:* every Accountable table has row level security switched on with no policies, so the Data API returns nothing. The backend connects with the database's own credentials in `DATABASE_URL`, which aren't held back by row level security, and is the only way to the data. Migration `0002` switches it on for the tables that exist then; a later migration that adds a table must switch it on for that table too, or the Data API serves it. `backend/tests/test_migrations.py` fails until it does.
 23. **Render's free plan goes to sleep.** A free web service stops after 15 minutes with no visits, and the next visit waits about a minute while it starts again. A free Supabase project is paused after a week with no use. *Decision:* accept both. The first visit after a quiet spell is slow, and the speed target in [quality.md](quality.md) applies once the service is awake. A paused Supabase project is restored from Supabase's dashboard.
 
 ## Three ways to run it
@@ -30,7 +30,7 @@ The browser gets `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the page the b
 
 ## Render
 
-- `render.yaml` at the repo root describes one web service on the free plan. It names the three settings without their values, so Render asks for them, and sets `TZ`, the team's time zone (concern 11), to `Europe/Berlin`.
+- `render.yaml` at the repo root describes one web service on the free plan, in Render's Frankfurt region, beside the Supabase project, so each database query stays in Frankfurt. Render can't move a service to another region once it is made. It names the three settings without their values, so Render asks for them, and sets `TZ`, the team's time zone (concern 11), to `Europe/Berlin`.
 - Render builds the frontend and installs the backend, then starts FastAPI on the port Render gives it. FastAPI serves the built frontend and the API from that one service, with `/api` for the API and the frontend's page at every other address, so a refresh works everywhere.
 - The build installs uv, then runs `uv sync --frozen`, `npm ci` and `npm run build`. Render checks the service is up at `/`, since every `/api` route answers 401 without a token.
 - Each push to `main` deploys. The CI job on GitHub still uses no secrets and never reaches Supabase.

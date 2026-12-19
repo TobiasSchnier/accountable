@@ -6,7 +6,7 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 
 16. **Where a person's name comes from.** Supabase keeps people's names, but the records need to show who added them, including people who aren't signed in now. *Decision:* the backend keeps a row for each person who has signed in, with their Supabase user id, email and name, and updates it from their token whenever these change. The name is `display_name` from their Supabase user metadata or, if that isn't set, the part of their email before the @. Someone removed in Supabase keeps their name on the records they added.
 17. **What counts as a change for "last changed".** *Decision:* any save that changes a record's own fields, including the changes the rules make for someone: the contact made a Customer when their deal is won, a contact's organization cleared when the organization is deleted, and a deal's main contact cleared when the contact is deleted. Each counts as changed by the person whose action caused it. Renumbering the other cards in a column after a move doesn't count, since positions aren't shown.
-18. **Checking the token on every request without slowing it down.** Asking Supabase about every request would add a round trip each time. *Decision:* the backend checks each token's signature against the Supabase project's published signing keys, which it fetches once and keeps, and checks its expiry and that it is for a signed-in user. This needs the project's JWT signing keys to be asymmetric, which is Supabase's default for new projects.
+18. **Checking the token on every request without slowing it down.** Asking Supabase about every request would add a round trip each time. *Decision:* the backend checks each token's signature against the Supabase project's published signing keys, which it fetches once and keeps, and checks its expiry and that it is for a signed-in user. This needs the project's JWT signing keys to be asymmetric, which is Supabase's default for new projects. If the keys can't be fetched, as when Supabase is slow or down, the token can't be judged either way, so the backend answers 503 and the browser keeps the session rather than signing a good token out.
 19. **The stand-in for sign-in must never reach the live app.** *Decision:* the stand-in only works when `npm run dev` or the tests start the backend and say so. The built app always uses Supabase and refuses to start if any Supabase setting is missing, so it can't fall back to the stand-in.
 
 ## People
@@ -27,6 +27,7 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 
 - Signing in keeps you signed in across a refresh and a restart of the browser, until you sign out or the session ends. Supabase keeps the session fresh while the app is open.
 - If the API refuses the token, the app shows the sign-in screen at the same address. Anything typed in an open form is lost.
+- If the API can't check the token (503), the session is kept: the page shows its usual load error, and the next request or reload tries again.
 - When you come back to the app's window, it loads again what the page shows, so changes others made in the meantime appear without a refresh.
 - **Sign out** is in the user menu. It ends the session, forgets every record the browser has loaded, and shows the sign-in screen at the same address. The theme stays (concern 14).
 
@@ -54,7 +55,7 @@ When `npm run dev` or the tests run the app (concern 19), sign-in uses a stand-i
 
 ## API
 
-- Every route under `/api` needs `Authorization: Bearer <token>`. Without a valid token it answers 401 with `{"detail": "Sign in to continue."}`, before anything else, including bad input and unknown addresses. The user comes from the token, never from the request.
+- Every route under `/api` needs `Authorization: Bearer <token>`. Without a valid token it answers 401 with `{"detail": "Sign in to continue."}`, before anything else, including bad input and unknown addresses. The user comes from the token, never from the request. If Supabase's signing keys can't be fetched, it answers 503 with `{"detail": "Couldn't check your sign-in. Try again in a moment."}` instead.
 - Every organization, contact, deal and activity in a response carries `created_at`, `created_by`, `updated_at` and `updated_by`. A person is `{id, name, initials}`, or `null` for the sample data. `updated_by` is `null` until the record is first changed, and a save that changes none of its fields leaves `updated_at` and `updated_by` as they were.
 
 | Method and path | Purpose |

@@ -8,10 +8,11 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from backend.auth import Person
-from backend.auth.tokens import TokenChecker, TokenError
+from backend.auth.tokens import KeysUnavailable, TokenChecker, TokenError
 from backend.people import PeopleStore, person_from_claims
 
 SIGN_IN = "Sign in to continue."
+CANT_CHECK = "Couldn't check your sign-in. Try again in a moment."
 
 
 def is_api(path: str) -> bool:
@@ -36,8 +37,12 @@ class TokenMiddleware(BaseHTTPMiddleware):
         if not is_api(request.url.path) or self.is_open(request):
             return await call_next(request)
         token = bearer_token(request)
-        # In a thread: fetching Supabase's keys the first time and saving the person both block.
-        person = await run_in_threadpool(self._person, token) if token else None
+        try:
+            # In a thread: fetching Supabase's keys the first time and saving the person both block.
+            person = await run_in_threadpool(self._person, token) if token else None
+        except KeysUnavailable:
+            # 503, not 401, so the browser keeps the session and the next request can try again.
+            return JSONResponse({"detail": CANT_CHECK}, status_code=503)
         if person is None:
             return JSONResponse({"detail": SIGN_IN}, status_code=401)
         request.state.person = person

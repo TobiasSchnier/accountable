@@ -54,6 +54,19 @@ test("a refused token signs out and isn't asked again", async () => {
   expect(signedOut).toHaveBeenCalledWith(false);
 });
 
+test("a sign-in the server couldn't check keeps the session", async () => {
+  localStorage.setItem(LOCAL_TOKEN_KEY, "good-token");
+  respond(() => json({ detail: "Couldn't check your sign-in. Try again in a moment." }, 503));
+  const signedOut = vi.fn();
+  const stop = authClient.onChange(signedOut);
+  const failed = await failure(api.get("/me"));
+  stop();
+  expect(failed).toMatchObject({ status: 503, message: "Couldn't check your sign-in. Try again in a moment." });
+  expect(isSignedOut(failed)).toBe(false);
+  expect(localStorage.getItem(LOCAL_TOKEN_KEY)).toBe("good-token");
+  expect(signedOut).not.toHaveBeenCalled();
+});
+
 test("other failures are tried once more", async () => {
   const fetch = respond(() => json({}, 500));
   const retry = queryClient.getDefaultOptions().queries?.retry as (failures: number, error: unknown) => boolean;

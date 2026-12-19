@@ -14,6 +14,10 @@ class TokenError(Exception):
     """The token is missing, expired, badly signed or not for a signed-in user."""
 
 
+class KeysUnavailable(Exception):
+    """Supabase's signing keys couldn't be fetched, so the token couldn't be checked either way."""
+
+
 class TokenChecker:
     """Checks tokens against the public key that `key_for` finds for each one."""
 
@@ -29,6 +33,9 @@ class TokenChecker:
                 audience=AUDIENCE,
                 options={"require": ["exp", "sub", "aud"]},
             )
+        except jwt.PyJWKClientConnectionError as error:
+            # Supabase is slow or down: the token may well be good, so this mustn't sign anyone out.
+            raise KeysUnavailable(str(error)) from error
         except jwt.PyJWTError as error:
             raise TokenError(str(error)) from error
         if claims.get("role") != "authenticated" or not claims.get("email"):

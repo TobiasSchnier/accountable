@@ -3,6 +3,7 @@
 import re
 from datetime import timedelta
 
+import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import FastAPI
@@ -78,6 +79,23 @@ def test_the_supabase_app_accepts_supabases_tokens(supabase_app, supabase_tokens
     with signed_in(supabase_app, supabase_tokens.token(SAM)) as client:
         assert client.get("/api/me").json()["name"] == "Sam Lee"
         assert client.get("/api/organizations").status_code == 200
+
+
+def test_the_supabase_app_answers_503_when_it_cant_fetch_the_keys(supabase_app, supabase_tokens, monkeypatch):
+    def unreachable(_client):
+        raise jwt.PyJWKClientConnectionError("Fail to fetch data from the url, err: timed out")
+
+    token = supabase_tokens.token(SAM)
+    with signed_in(supabase_app, token) as client:
+        monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", unreachable)
+        response = client.get("/api/me")
+        assert (response.status_code, response.json()) == (
+            503,
+            {"detail": "Couldn't check your sign-in. Try again in a moment."},
+        )
+        # Once Supabase answers again, the same token works: nothing was signed out.
+        monkeypatch.setattr(jwt.PyJWKClient, "fetch_data", lambda _client: supabase_tokens.jwks())
+        assert client.get("/api/me").json()["name"] == "Sam Lee"
 
 
 def test_401_comes_before_bad_input_and_unknown_addresses(anonymous_client, client):

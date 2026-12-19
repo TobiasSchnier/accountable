@@ -253,8 +253,21 @@ The ui-check subagent found five problems. All are fixed, and the spec is update
 - `e2e/layout.spec.ts` covers the table widths and the phone numbers.
 - `npm run check` passes, all 11 checks: 250 pytest tests, 531 Vitest tests and 69 Playwright tests.
 
+### Review fixes
+
+The reviewer subagent found two important problems:
+
+- Any token failure answered 401, so a valid user was signed out whenever Supabase's signing keys couldn't be fetched, as when Render wakes and Supabase is slow. Now a failure to fetch the keys answers 503 with "Couldn't check your sign-in. Try again in a moment.", and the browser keeps the session. A token whose key id is still unknown after the keys are fetched again is refused with 401, as before. Covered in `test_auth.py`, `api.test.ts` and `users.md`.
+- The Supabase and Postgres paths hadn't been run. They have now, with `npm run build` and `npm start` against the Supabase project:
+  - Migration `0002` ran on Postgres. Every table, `alembic_version` included, has row level security on with no policies.
+  - The sample data was loaded once (25 organizations, 75 contacts, 60 deals, 202 activities) and not loaded again on the next start.
+  - A person signed in through Supabase and was saved in `people`, so the real signing keys (one ES256 key), the pooled connection and Postgres writes work.
+  - Without a token, and with a token whose key id isn't Supabase's, every route answers 401. `/api/local-sign-in` doesn't exist, and the API docs are off.
+  - Supabase's security advisors report no table without row level security. They list two notices: "RLS enabled, no policy" on every table, which is the decision in concern 22, and leaked password protection switched off in Supabase Auth, which is a dashboard setting.
+- `deployment.md` (concern 22) now says a later migration that adds a table must switch row level security on for it, which `test_migrations.py` already enforces.
+- `npm run check` passes, all 11 checks.
+
 ### Still to do
 
-- Fill in `.env` with `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, then `npm run build` and `npm start` against Supabase, and check Supabase's security advisors. Not run yet.
 - Set up the Render service from `render.yaml` and enter the three settings in its dashboard.
 - The reviewer and ui-check subagents, then `docs/IMPROVE.md`.

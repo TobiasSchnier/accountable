@@ -1,6 +1,6 @@
 # Spec: architecture
 
-Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index of areas. The stack is in `docs/TECH_STACK.md`.
+Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index of areas. The stack is in `docs/TECH_STACK.md`. The ways to run it, the settings, Render and Supabase are in [deployment.md](deployment.md), and sign-in in [users.md](users.md).
 
 ## Decisions
 
@@ -8,8 +8,8 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 
 ## Build
 
-- **Backend** (`backend/`): FastAPI under `/api` on port 8000. SQLAlchemy Core table definitions, with no raw SQL, and a SQLite file in `data/accountable.db`, which git ignores. The path can be changed with the `ACCOUNTABLE_DB` environment variable, which the tests use. Foreign keys are switched on, and the delete rules ([shared.md](shared.md#deleting) and the Deleting part of each record's area file) are also written out in the service code, inside a transaction. The tables and the sample data are created when the database file doesn't exist yet. Request and response bodies are Pydantic models, and bad input returns 422 with a message per field.
-- **Frontend** (`frontend/`): React, TypeScript and Vite on port 5173, with `/api` proxied to the backend.
+- **Backend** (`backend/`): FastAPI under `/api` on port 8000, or the port Render gives it. SQLAlchemy Core table definitions, with no raw SQL, and the same code for both databases: Postgres on Supabase for the built app, through `DATABASE_URL`, and a SQLite file for `npm run dev`, in `data/accountable.db`, which git ignores. The SQLite path can be changed with the `ACCOUNTABLE_DB` environment variable, which the tests use, each with a SQLite database of its own. Foreign keys are switched on, and the delete rules ([shared.md](shared.md#deleting) and the Deleting part of each record's area file) are also written out in the service code, inside a transaction. Migrations create and change the tables when the backend starts ([deployment.md](deployment.md#the-database)), and a new local SQLite file is filled with the sample data. Every request's token is checked before anything else ([users.md](users.md#api)). Request and response bodies are Pydantic models, and bad input returns 422 with a message per field. In the built app, the backend also serves the built frontend.
+- **Frontend** (`frontend/`): React, TypeScript and Vite on port 5173 for `npm run dev`, with `/api` proxied to the backend. `npm run build` builds it into static files for the backend to serve. It sends the signed-in person's token with every API request.
 - **Libraries:**
 
 | What | Library |
@@ -23,11 +23,13 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 | Date picker | react-datepicker |
 | Icons | lucide-react |
 
-Styling uses CSS modules with the brand tokens as CSS variables, all defined in `frontend/src/styles/tokens.css`: once for light mode, and again for dark mode under `data-theme="dark"` on the `<html>` element. No other file holds a color value. Charts read the same variables, and the date picker's own styles are restyled from them. A small script in `index.html` reads the saved mode from local storage and sets `data-theme` before the page is drawn ([concern 14](visual-design.md#decisions)). Dark mode adds no dependencies.
+Styling uses CSS modules with the brand tokens as CSS variables, all defined in `frontend/src/styles/tokens.css`: once for light mode, and again for dark mode under `data-theme="dark"` on the `<html>` element. No other file holds a color value. Charts read the same variables, and the date picker's own styles are restyled from them. A small script in `index.html` reads the saved theme from local storage, works out System from the device's setting, and sets `data-theme` before the page is drawn ([concern 14](visual-design.md#decisions)). The app then follows the device's setting while System is chosen. Dark mode adds no dependencies.
 
 - **Commands** (root `package.json`):
-  - `npm run dev` starts both servers.
-  - `npm run seed` deletes the database and fills it with new sample data. If the app is running, refresh the browser afterwards.
+  - `npm run dev` starts both servers, with the local SQLite file and the local stand-in for sign-in.
+  - `npm run build` builds the frontend, and `npm start` runs the built app on port 8000 against Supabase, as Render does ([deployment.md](deployment.md)).
+  - `npm run seed` deletes the local SQLite database and fills it with new sample data. If the app is running, refresh the browser afterwards. It never touches Supabase. `npm run seed -- --supabase` deletes every record in Supabase and fills it with the sample data, only after printing what it will do and being answered `yes`.
+  - None of the commands but `npm start` and `npm run seed -- --supabase` read `DATABASE_URL` or the Supabase settings.
   - `npm test` runs every suite in turn, even after one fails (the frontend typecheck, Vitest, pytest and Playwright), prints a PASS/FAIL summary and fails if any suite failed. `npm run test:unit`, `npm run test:api` and `npm run test:e2e` run one suite.
   - `npm run check` runs every check in turn, even after one fails, prints a PASS/FAIL summary and fails if any failed: Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules) for the frontend and the end-to-end tests, ruff format and ruff check for the backend, a cyclomatic complexity of at most 15 per function (ESLint's `complexity`, ruff's C901), tsc and ty for types, gitleaks over the files (allowing only the git-ignored `.env`) and over the history of every branch, then the suites of `npm test`. Vitest and pytest each fail below 80% coverage of lines, statements, functions and branches. `npm run check:quick` leaves out the end-to-end tests. `npm run format` fixes the formatting with Prettier and ruff format.
   - A pre-commit hook (lefthook, installed by `npm install`) formats the staged files, then runs lint, types and gitleaks on them, without the tests.
@@ -35,6 +37,8 @@ Styling uses CSS modules with the brand tokens as CSS variables, all defined in 
 
 ## API
 
-Each area file lists its own endpoints: [organizations.md](organizations.md#api) (with `GET /api/industries`), [contacts.md](contacts.md#api), [deals.md](deals.md#api), [pipeline.md](pipeline.md#api) (the move), [activities.md](activities.md#api) and [dashboard.md](dashboard.md#api).
+Each area file lists its own endpoints: [organizations.md](organizations.md#api) (with `GET /api/industries`), [contacts.md](contacts.md#api), [deals.md](deals.md#api), [pipeline.md](pipeline.md#api) (the move), [activities.md](activities.md#api), [dashboard.md](dashboard.md#api), [search.md](search.md#api) and [users.md](users.md#api) (`GET /api/me`).
+
+Every route needs a signed-in person's token, and answers 401 without one ([users.md](users.md#api)). A record that doesn't exist, or that someone else has deleted, answers 404.
 
 Dates travel as ISO 8601 (`2026-12-13`), and the frontend formats them for display.

@@ -29,11 +29,11 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 - a contact's activities, plus every activity and stage change on deals where they are the main contact now, each labelled with the deal's name
 - a deal's activities and stage changes
 
-**Follow-ups.** An activity with a follow-up date that isn't done is a follow-up. It is overdue when its date is before today. It can be marked done from the dashboard or a timeline, and marking it done can be undone from the timeline.
+**Follow-ups.** An activity with a follow-up date that isn't done is a follow-up. It is overdue when its date is before today. It can be marked done from the dashboard or a timeline, by anyone signed in, and marking it done can be undone from the timeline.
 
 ## Screen
 
-**Timeline:** at the top, a "Log activity" bar with three buttons for Note, Call and Email. It opens a short form with the description, when it happened (defaults to now) and an optional follow-up date. Below it come the entries, newest first. Each shows an icon for its type, the description, the date and time, and for a contact the deal it came from. Follow-ups show their date and a checkbox, and turn to the Raspberry text color when overdue. Stage changes are drawn as a slimmer line with the two stage badges. Activities can be edited and deleted from a menu on each entry.
+**Timeline:** at the top, a "Log activity" bar with three buttons for Note, Call and Email. It opens a short form with the description, when it happened (defaults to now) and an optional follow-up date. Below it come the entries, newest first. Each shows an icon for its type, the description, the date and time, who added it ([users.md](users.md#who-added-and-changed-a-record)), and for a contact the deal it came from. Follow-ups show their date and a checkbox, and turn to the Raspberry text color when overdue. Stage changes are drawn as a slimmer line with the two stage badges. Activities can be edited and deleted from a menu on each entry.
 
 ## API
 

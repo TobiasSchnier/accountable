@@ -2,9 +2,13 @@
 
 Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index of areas.
 
+## Decisions
+
+24. **Sample data on Supabase only once.** The team's real records go into Supabase, so the sample data mustn't come back. If it were loaded whenever the tables are empty, a team that had deleted everything would get it back on the next start. *Decision:* the backend loads the sample data the first time it starts on a new database, and records that it did. It never loads it again on its own, even if every record is deleted. Only `npm run seed -- --supabase` loads it again.
+
 ## Sample data
 
-The seed script is in `backend/` and run by `npm run seed`. It uses a fixed random seed, so every reset gives the same records, dated relative to today.
+The seed script is in `backend/` and run by `npm run seed`, which resets the local SQLite file only ([architecture.md](architecture.md)). It uses a fixed random seed, so every reset gives the same records, dated relative to today. Sample records have no person as who added or changed them, and show "Sample data" ([users.md](users.md#who-added-and-changed-a-record)).
 
 - **25 organizations** in at least six industries, such as software, manufacturing, retail, healthcare, logistics and professional services. They have made-up but plausible names and `.example` websites, so no real company is named.
 - **75 contacts,** about 30 leads, 20 qualified and 25 customers, with 3 to 4 at most organizations and a few with no organization.

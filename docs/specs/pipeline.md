@@ -6,7 +6,7 @@ Part of the spec: see [docs/spec.md](../spec.md) for the summary and the index o
 
 The last of the stage-change rules (rules 1 to 4 are in [deals.md](deals.md#rules)):
 
-5. A card dropped in a column takes the place where it was dropped. The other cards in that column, and in the column it left, keep their order.
+5. A card dropped in a column takes the place where it was dropped. The other cards in that column, and in the column it left, keep their order. If someone else has changed the column meanwhile, the card takes its place in the column as it is now ([shared.md](shared.md#decisions), concern 20).
 
 ## Screen
 

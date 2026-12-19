@@ -207,3 +207,10 @@ Seen once so far, to watch for:
 - The concerns keep their numbers, each in the area file it concerns, and stage-change rule 5 keeps its number in `pipeline.md`. `docs/spec.md` maps the old section numbers that code comments cite ("spec section 3", "concern 6") to the new files, so no code comment had to change.
 - `AGENTS.md`: read `docs/spec.md` first, then only the area files the change touches, and update every affected area file in the same change. `docs/REVIEW.md`: the spec passes cover the area files, with a pass for keeping them up to date. The reviewer and ui-check subagents read the area files too.
 - No code changed.
+
+## Plan: multi-user spec (19.12.2026)
+
+- The spec now describes the product as it will be once `multi-user` is merged: sign-in through Supabase with a local stand-in, who added and last changed each record, search in a new top bar, the user menu with Light, Dark and System, Postgres on Supabase, and Render.
+- New area files: `docs/specs/users.md`, `docs/specs/search.md` and `docs/specs/deployment.md`. Changed: `docs/spec.md` (problem, product, index, scope), `shared.md`, `deals.md`, `pipeline.md`, `activities.md`, `dashboard.md`, `visual-design.md`, `architecture.md`, `sample-data.md` and `quality.md`. `organizations.md` and `contacts.md` are unchanged: what they gain comes from `shared.md` and `users.md`.
+- New concerns 16 to 24. Concerns 8, 11 and 14 are rewritten for the team, the server's time zone and the System theme. The person confirmed these decisions, including Europe/Berlin as the team's time zone.
+- Not built yet. `docs/TECH_STACK.md` and the "Run it" section above still describe the app as it runs today, on one computer.

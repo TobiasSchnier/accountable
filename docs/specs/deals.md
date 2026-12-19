@@ -29,10 +29,10 @@ A deal is **open** when its stage is New, Qualified, Proposal or Negotiation. A 
 
 **Stage changes.** These rules apply in the same way whether the stage changes on the board or in the deal's form. Rule 5, on card order, is in [pipeline.md](pipeline.md#rules).
 
-1. Any change of stage adds a stage-change entry to the deal, such as "Moved from Proposal to Negotiation", dated now. These entries can't be edited or deleted on their own.
+1. Any change of stage adds a stage-change entry to the deal, such as "Moved from Proposal to Negotiation", dated now and added by the person who changed the stage. These entries can't be edited or deleted on their own.
 2. The deal takes the new stage's usual probability: New 10%, Qualified 20%, Proposal 40%, Negotiation 60%, Won 100% and Lost 0%. The exception is concern 4.
 3. Moving to Won or Lost sets the close date to today. It can be edited afterwards. Moving from Won or Lost back to an open stage clears the close date. Moving between open stages leaves it as it is. In the form, a close date typed in the same save wins (concern 4).
-4. Moving to Won makes the main contact a Customer if they aren't one already.
+4. Moving to Won makes the main contact a Customer if they aren't one already. The contact then counts as last changed by the person who won the deal ([users.md](users.md#decisions), concern 17).
 
 ## Deleting
 
